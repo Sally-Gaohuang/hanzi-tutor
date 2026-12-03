@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "idiom_library"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "idiom_library"
+      ],
+      "front_man": "idiom_librarian",
+      "network": "idiom_library",
+      "url": "idiom_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanzi Tutor — learn 31 Chinese characters</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Hanzi Tutor</h1>
+      <p>Learn 31 Chinese characters: their pinyin, meaning, and example words. Then play <strong>偏旁密码 · 形声字工坊</strong>: three stages from the radical archive to the character workshop, climbing easy to hard — or take a 5-question quiz, or play the radical race: build 5 characters from their parts against the clock. You can also ask the tutor below to quiz you or start a game.</p>
+      <p class="motto">发奋识遍天下字，立志读尽人间书。—— 苏轼</p>
+      <p><strong>Draft bank:</strong> the 31 characters below are a draft list. Sally has not verified every entry yet, so treat the entries as a practice set, not a published reference.</p>
+    </header>
+
+    <section id="learn" aria-label="Character card">
+      <h2>Character card</h2>
+      <div class="card" id="char-card">
+        <div id="card-char" class="big-char">学</div>
+        <p><span id="card-pinyin">xué</span></p>
+        <p><span id="card-meaning-en">to learn; study</span> · <span id="card-meaning-cn">学习</span></p>
+        <ul id="card-words"></ul>
+        <p id="card-note"></p>
+      </div>
+      <h3>Pick a character</h3>
+      <div id="char-picker" class="picker" role="group" aria-label="Characters"></div>
+    </section>
+
+    <section id="quiz" aria-label="Quiz">
+      <h2>Quiz</h2>
+      <p id="quiz-status">No quiz yet. Start one below, or ask the tutor to quiz you.</p>
+      <p id="quiz-question"></p>
+      <div id="quiz-options" class="options"></div>
+      <p id="quiz-result"></p>
+      <button id="quiz-start" type="button">Start a new quiz</button>
+    </section>
+
+    <section id="race" aria-label="Radical race game">
+      <h2>拼字竞速 Radical Race</h2>
+      <p>Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
+      <p><strong>Draft decompositions:</strong> the component splits in this game are a draft. Sally has not verified every entry yet.</p>
+      <p id="race-status">No race yet. Start one below, or ask the tutor to start a race.</p>
+      <p id="race-clue"></p>
+      <p id="race-timer"></p>
+      <div id="race-tray" class="tray" role="group" aria-label="Component tiles"></div>
+      <p>Your assembly: <span id="race-selected"></span></p>
+      <div id="race-reveal" class="card" hidden>
+        <div id="race-reveal-char" class="big-char"></div>
+        <p><span id="race-reveal-pinyin"></span></p>
+        <p><span id="race-reveal-meaning"></span></p>
+        <p id="race-reveal-result"></p>
+        <button id="race-next" type="button">下一题</button>
+      </div>
+      <p id="race-end" hidden></p>
+      <div id="race-share" hidden>
+        <p><label for="race-share-text">Share your result:</label></p>
+        <textarea id="race-share-text" rows="3" readonly></textarea>
+        <button id="race-copy" type="button">Copy share text</button>
+        <p id="race-copy-status"></p>
+      </div>
+      <button id="race-start" type="button">开始拼字竞速</button>
+      <p><strong>家族模式 Family mode:</strong> one game, one 形声字 family — five of its six characters. <strong>Draft:</strong> the 12 new characters below are not in the 31-character bank, and Sally has not verified them yet.</p>
+      <p>
+        <button id="race-family-包" class="race-family-btn" type="button">包字家族</button>
+        <button id="race-family-马" class="race-family-btn" type="button">马字家族</button>
+      </p>
+      <p>想系统学汉字？看看 <a href="https://www.possiblehanzi.com">Possible Hanzi</a> →</p>
+    </section>
+
+    <section id="workshop" aria-label="偏旁密码 · 形声字工坊">
+      <h2 id="workshop-title">偏旁密码 · 形声字工坊</h2>
+      <p><button id="workshop-intro-toggle" type="button" aria-expanded="false" aria-controls="workshop-intro">玩法详情 ▸</button></p>
+      <p id="workshop-intro" hidden>形声字就像密码组合：形旁告诉你这个字和什么有关，声旁提示这个字大概怎么读。三关递进，从偏旁档案馆到声旁转盘，再到造字工坊。免费，无需注册。</p>
+      <p id="workshop-topinfo"></p>
+      <p id="workshop-nav">
+        <button id="workshop-nav-home" type="button">首页</button>
+        <button id="workshop-nav-gallery" type="button">📖 偏旁图鉴</button>
+        <button id="workshop-nav-wrongbook" type="button">❌ 错题本</button>
+        <button id="workshop-nav-rulecards" type="button">🗂 规律总结卡</button>
+      </p>
+      <div id="workshop-view"></div>
+      <p id="workshop-toast" role="status"></p>
+      <div id="workshop-modal" hidden></div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the tutor</h2>
+      <p>Hanzi Laoshi can show you a character, quiz you, mark your answers, play the 偏旁密码 workshop game and the radical race game with you, and find idioms from the <a href="https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/">Idiom Library</a> — a separate demo site.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You bring your own key: it stays in your browser, and the tutor never asks for passwords or payment details. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

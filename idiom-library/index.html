@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idiom Library — 20 Chinese idioms</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Idiom Library</h1>
+      <p>20 Chinese idioms (成语): their pinyin, meaning, and an example sentence. Filter by character, or ask the librarian below.</p>
+      <p><strong>Draft bank:</strong> the 41 idioms below are a draft list. Sally has not verified every entry yet, so treat the entries as a practice set, not a published reference. Every one of the 31 Hanzi Tutor characters has at least one idiom in this bank..</p>
+    </header>
+
+    <section id="browse" aria-label="Idioms">
+      <h2>Browse idioms</h2>
+      <p>Filter by character:</p>
+      <div id="idiom-filter" class="picker" role="group" aria-label="Characters"></div>
+      <p id="idiom-count"></p>
+      <ul id="idiom-list"></ul>
+      <p id="idiom-note"></p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the librarian</h2>
+      <p>The Idiom Library librarian can list the idioms and find the ones that use a character you name.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You bring your own key: it stays in your browser, and the librarian never asks for passwords or payment details. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

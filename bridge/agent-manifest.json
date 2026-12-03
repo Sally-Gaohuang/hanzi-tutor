@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "hanzi_laoshi"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

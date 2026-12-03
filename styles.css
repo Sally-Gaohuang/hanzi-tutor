@@ -1,0 +1,1276 @@
+/* Hanzi Tutor site styles. */
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  color: #1f2328;
+  background: #fffdf5;
+}
+header p {
+  line-height: 1.5;
+}
+.motto {
+  text-align: center;
+  font-size: 18px;
+  color: #a31621;
+  margin: 20px 0;
+}
+h1 {
+  color: #a31621;
+}
+h2 {
+  margin-top: 32px;
+}
+.card {
+  border: 2px solid #a31621;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  background: #ffffff;
+}
+.big-char {
+  font-size: 96px;
+  line-height: 1.1;
+}
+#card-pinyin {
+  font-size: 24px;
+  font-weight: 600;
+}
+#card-words {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+}
+#card-words li {
+  margin: 6px 0;
+}
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.char-pick {
+  font-size: 22px;
+  padding: 8px 12px;
+  border: 1px solid #d0a9a0;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.char-pick:hover {
+  background: #fdecea;
+}
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.quiz-option {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid #d0a9a0;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 16px;
+}
+.quiz-option:hover {
+  background: #fdecea;
+}
+button {
+  font: inherit;
+}
+#quiz-start {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #a31621;
+  color: #ffffff;
+  cursor: pointer;
+}
+#quiz-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.race-tile {
+  font-size: 28px;
+  padding: 10px 16px;
+  border: 1px solid #d0a9a0;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.race-tile:hover {
+  background: #fdecea;
+}
+.race-tile:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.race-tile.selected {
+  background: #fdecea;
+  border-color: #a31621;
+}
+#race-timer {
+  font-weight: 700;
+}
+#race-clue {
+  font-size: 20px;
+  font-weight: 600;
+}
+#race-share-text {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+#race-copy,
+#race-next {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #a31621;
+  color: #ffffff;
+  cursor: pointer;
+}
+#race-start {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #a31621;
+  color: #ffffff;
+  cursor: pointer;
+}
+#race-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.race-family-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #a31621;
+  background: #ffffff;
+  color: #a31621;
+  cursor: pointer;
+  margin-right: 8px;
+}
+.race-family-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#race-reveal {
+  margin: 12px 0;
+}
+
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+.assistant {
+  margin-top: 48px;
+}
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1f2328;
+  --ns-primary: #a31621;
+  --ns-accent: #a31621;
+  --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6f8fa;
+  --ns-muted: #59636e;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 720px;
+}
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+}
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label {
+  margin: 4px 0;
+  font-weight: 400;
+}
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label {
+  font-family: inherit;
+}
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label {
+  margin: 0;
+}
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle {
+  font-weight: 400;
+}
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle {
+  font-size: 13px;
+}
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button {
+  margin: 0;
+}
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover {
+  background: transparent;
+}
+#agent-app .ns-w-choice:disabled:hover {
+  background: #fafbfc;
+}
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent {
+  background: #fffbeb;
+}
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 {
+  margin: 0 0 12px;
+  font:
+    700 1.25em system-ui,
+    sans-serif;
+}
+body > dialog button {
+  margin-right: 8px;
+}
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review {
+  max-width: 640px;
+  width: 85%;
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid #888;
+  border-radius: 12px;
+  padding: 24px;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+.assistant-review dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+.assistant-review dt {
+  font-weight: 600;
+}
+.assistant-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.assistant-review details {
+  margin: 12px 0;
+}
+.assistant-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant-review .assistant-decline {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+@media (max-width: 760px) {
+  .assistant-panels {
+    grid-template-columns: 1fr;
+  }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .assistant-review dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* Workshop game: 偏旁密码 · 形声字工坊. Rice-white, light cyan, warm yellow. */
+#workshop h2 {
+  color: #14665a;
+}
+#workshop-topinfo {
+  font-weight: 700;
+}
+#workshop-intro-toggle {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  cursor: pointer;
+  font-weight: 700;
+}
+#workshop-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#workshop-nav button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  cursor: pointer;
+}
+#workshop-toast {
+  min-height: 1.5em;
+  font-weight: 700;
+  color: #14665a;
+}
+.workshop-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  cursor: pointer;
+}
+.workshop-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.workshop-btn-primary {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #f7c948;
+  color: #1f2328;
+  cursor: pointer;
+}
+.workshop-card {
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+  margin: 12px 0;
+}
+.workshop-stage-card {
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  padding: 16px;
+  background: #e6f4f1;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.workshop-stage-card.locked {
+  opacity: 0.6;
+  background: #f6f8fa;
+  cursor: default;
+}
+.workshop-family-card {
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.workshop-family-card.locked {
+  opacity: 0.6;
+  background: #f6f8fa;
+  cursor: default;
+}
+.workshop-level-card {
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.workshop-level-card.locked {
+  opacity: 0.6;
+  background: #f6f8fa;
+  cursor: default;
+}
+.workshop-level-card .stars {
+  font-size: 20px;
+  color: #d99a00;
+}
+.workshop-learn-card {
+  text-align: center;
+}
+.workshop-learn-card .big-char {
+  font-size: 64px;
+}
+.workshop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.workshop-radical {
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  padding: 12px 8px;
+  background: #ffffff;
+  text-align: center;
+}
+.workshop-radical .glyph {
+  font-size: 32px;
+}
+.workshop-radical.locked {
+  color: #9aa0a6;
+  background: #f6f8fa;
+}
+.workshop-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.workshop-option {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid #7fc4b8;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 16px;
+}
+.workshop-option:hover {
+  background: #e6f4f1;
+}
+.workshop-tile {
+  font-size: 28px;
+  padding: 10px 16px;
+  border: 1px solid #7fc4b8;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.workshop-tile:hover {
+  background: #e6f4f1;
+}
+.workshop-tile:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.workshop-tile.selected {
+  background: #fff3c4;
+  border-color: #d99a00;
+}
+.workshop-build-area {
+  min-height: 64px;
+  border: 2px dashed #7fc4b8;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  background: #fffdf5;
+}
+.workshop-build-area .empty {
+  color: #59636e;
+}
+.workshop-wheel {
+  text-align: center;
+  margin: 12px 0;
+}
+.workshop-wheel .phonetic {
+  font-size: 64px;
+  line-height: 1.1;
+}
+.workshop-wheel .ring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}
+#workshop-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+#workshop-modal[hidden] {
+  display: none;
+}
+.workshop-modal-box {
+  background: #fffdf5;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 480px;
+  width: 90%;
+  box-sizing: border-box;
+}
+.workshop-modal-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.workshop-big-char {
+  font-size: 72px;
+  line-height: 1.1;
+  text-align: center;
+}
+.workshop-muted {
+  color: #59636e;
+}
+.workshop-placeholder {
+  border: 2px dashed #d0d7de;
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  color: #59636e;
+  margin: 12px 0;
+}
+
+/* 偏旁密码 mockup styles: archive (teal), wheel (light blue), forge (rice-white + gold). */
+.workshop-view {
+  border-radius: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.workshop-page-archive {
+  background: linear-gradient(180deg, #8fc7b8, #6fb3a4);
+}
+.workshop-page-wheel {
+  background: linear-gradient(180deg, #bfe0f2, #9fcdec);
+}
+.workshop-page-forge {
+  background: #fffdf5;
+  border: 2px solid #d9a441;
+}
+.workshop-archive-title {
+  color: #f6d47c;
+  text-align: center;
+  font-size: 32px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.workshop-archive-pill {
+  display: table;
+  margin: 4px auto 12px;
+  background: #f3e3b3;
+  color: #8a6d1f;
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-weight: 700;
+}
+.workshop-radical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.workshop-radical-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  background: #fffdf5;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.workshop-radical-row.locked {
+  background: #e8eef2;
+  border-color: #c3d2dc;
+  color: #6b7a86;
+}
+.workshop-radical-tile {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  border-radius: 10px;
+  background: #fdf3d8;
+  border: 1px solid #e8d9a8;
+}
+.workshop-radical-tile[data-radical="氵"] {
+  background: #e8f3f8;
+}
+.workshop-radical-tile[data-radical="足"] {
+  background: #dbeafe;
+}
+.workshop-radical-tile[data-radical="火"] {
+  background: #ffe4d6;
+}
+.workshop-radical-tile[data-radical="衤"] {
+  background: #dcfce7;
+}
+.workshop-radical-tile[data-radical="讠"] {
+  background: #fef3c7;
+}
+.workshop-radical-tile[data-radical="日"] {
+  background: #ffedd5;
+}
+.workshop-radical-tile[data-radical="忄"] {
+  background: #fce7f3;
+}
+.workshop-radical-tile[data-radical="口"] {
+  background: #e0e7ff;
+}
+.workshop-radical-tile[data-radical="虫"] {
+  background: #d1fae5;
+}
+.workshop-radical-tile[data-radical="木"] {
+  background: #dcfce7;
+}
+.workshop-radical-tile[data-radical="钅"] {
+  background: #e5e7eb;
+}
+.workshop-radical-tile[data-radical="纟"] {
+  background: #ede9fe;
+}
+.workshop-radical-tile[data-radical="贝"] {
+  background: #fef9c3;
+}
+.workshop-radical-tile[data-radical="刂"] {
+  background: #fee2e2;
+}
+.workshop-radical-icon {
+  font-size: 22px;
+}
+.workshop-radical-name {
+  font-weight: 700;
+  font-size: 18px;
+}
+.workshop-radical-lock {
+  font-size: 24px;
+}
+.workshop-radical-bubble {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border: 1px solid #d9c98a;
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+.workshop-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.workshop-unlock-count {
+  font-weight: 700;
+}
+.workshop-wheel-title {
+  text-align: center;
+  color: #8a6d1f;
+}
+.workshop-wheel-circle {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 16px auto;
+  border-radius: 50%;
+  border: 6px solid #d9a441;
+  box-sizing: border-box;
+}
+.workshop-wheel-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.workshop-wheel-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 32px;
+  background: #f6c453;
+  border: 2px solid #b8860b;
+  border-radius: 12px;
+  z-index: 3;
+}
+.workshop-wheel-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #fff3c4;
+  border: 3px solid #d9a441;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  font-weight: 700;
+  z-index: 2;
+}
+.workshop-wheel-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #1f2328;
+  font-size: 32px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 1;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.workshop-wheel-label:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+.workshop-wheel-spin {
+  display: block;
+  margin: 8px auto;
+}
+.workshop-formed-card {
+  background: #fffdf5;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.workshop-formed-equation {
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+.workshop-stars {
+  font-size: 26px;
+  color: #f6b73c;
+  text-align: center;
+}
+.workshop-option.selected {
+  background: #fff3c4;
+  border-color: #d99a00;
+}
+.workshop-task-card {
+  background: #fffdf5;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 18px;
+}
+.workshop-task-label {
+  font-weight: 700;
+}
+.workshop-forge-layout {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  margin: 12px 0;
+}
+.workshop-toolbox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fffdf5;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  padding: 10px 8px;
+  min-width: 76px;
+}
+.workshop-toolbox-title {
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+.workshop-toolbox .workshop-tile {
+  padding: 8px 10px;
+}
+.workshop-forge-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.workshop-equation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  min-height: 48px;
+}
+.workshop-equation .empty {
+  font-size: 15px;
+  font-weight: 400;
+  color: #59636e;
+}
+.workshop-char-panel {
+  background: linear-gradient(180deg, #bfe8e0, #8fd0c4);
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 144px;
+}
+.workshop-info-lines p {
+  margin: 4px 0;
+}
+.workshop-phonetic-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.workshop-submit {
+  background: #4db6a6;
+  color: #ffffff;
+  border: 2px solid #d9a441;
+}
+.workshop-progress-bar {
+  height: 14px;
+  background: #d8d8d8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.workshop-progress-fill {
+  height: 100%;
+  background: #f6b73c;
+  border-radius: 999px;
+}
+
+/* 视觉美化（2026-12-02 §11）：向豆包效果图靠拢的游戏感打磨。
+   只改视觉——柔和阴影、米白金边卡片、金色渐变按钮、更大的展示字；
+   不改任何文案、逻辑、数据、类名与页面结构；无图片、无外部字体、无网络请求。 */
+
+/* 顶栏：标题更醒目，状态行收进米白小 pill，玩法详情按钮改成金色 pill。 */
+#workshop h2 {
+  font-size: 30px;
+  letter-spacing: 2px;
+  color: #0f5b50;
+}
+#workshop-topinfo {
+  display: inline-block;
+  background: #fff8e7;
+  border: 1px solid #e8d9a8;
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 2px 6px rgba(120, 72, 0, 0.1);
+}
+#workshop-intro-toggle {
+  border: 2px solid #b8860b;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  color: #4a3200;
+  box-shadow: 0 2px 0 #b8860b, 0 4px 10px rgba(120, 72, 0, 0.2);
+  padding: 8px 18px;
+}
+#workshop-intro-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #b8860b, 0 2px 6px rgba(120, 72, 0, 0.2);
+}
+#workshop-nav button {
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+#workshop-nav button:hover {
+  background: #fff8e7;
+}
+
+/* 按钮：金色渐变 pill + 立体按压感；白色次按钮加柔和阴影。 */
+.workshop-btn {
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+.workshop-btn-primary {
+  border: 2px solid #b8860b;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbe08a, #f6c453 45%, #e8a91c);
+  color: #4a3200;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #b8860b, 0 6px 14px rgba(120, 72, 0, 0.25);
+  padding: 10px 22px;
+}
+.workshop-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b8860b, 0 3px 8px rgba(120, 72, 0, 0.25);
+}
+.workshop-btn-primary:disabled {
+  opacity: 0.6;
+  box-shadow: 0 1px 0 #b8860b;
+  cursor: default;
+}
+
+/* 卡片：米白渐变 + 柔和阴影 + 内高光，像效果图的蓬松卡片。 */
+.workshop-card,
+.workshop-stage-card,
+.workshop-family-card,
+.workshop-level-card {
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(20, 60, 50, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+.workshop-stage-card {
+  background: linear-gradient(180deg, #e9f6f2, #d2ebe4);
+}
+.workshop-family-card,
+.workshop-level-card {
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+}
+.workshop-stage-card.locked,
+.workshop-family-card.locked,
+.workshop-level-card.locked {
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.08);
+}
+.workshop-modal-box {
+  border: 2px solid #d9a441;
+  box-shadow: 0 12px 32px rgba(20, 60, 50, 0.3);
+}
+
+/* 选项：米白卡片 + 阴影；选中态金色渐变。 */
+.workshop-option {
+  border: 1.5px solid #7fc4b8;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff, #fffdf5);
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.1);
+  padding: 12px 16px;
+  font-size: 17px;
+}
+.workshop-option:hover {
+  background: linear-gradient(180deg, #fffbe8, #fff3c4);
+}
+.workshop-option.selected {
+  background: linear-gradient(180deg, #fbe08a, #f6c453);
+  border-color: #d99a00;
+  box-shadow: 0 3px 8px rgba(120, 72, 0, 0.25);
+}
+
+/* 拼字贴片：立体感；已放的贴片保持金色，已锁定的贴片改用浅灰（不再整片变透明，字仍能看清）。 */
+.workshop-tile {
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(20, 60, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-size: 30px;
+  padding: 12px 16px;
+}
+.workshop-tile:disabled:not(.selected) {
+  opacity: 1;
+  background: #eef2f4;
+  color: #8a97a3;
+  border-color: #cfd8de;
+  box-shadow: none;
+  cursor: default;
+}
+.workshop-tile.selected {
+  background: linear-gradient(180deg, #fbe08a, #f6c453);
+  border: 2px solid #d99a00;
+  box-shadow: 0 3px 8px rgba(120, 72, 0, 0.25);
+  color: #4a3200;
+}
+
+/* 星星：更大、更立体的金色星。 */
+.workshop-stars {
+  font-size: 34px;
+  letter-spacing: 6px;
+  color: #f6b73c;
+  text-shadow: 0 2px 0 #d99a00, 0 4px 10px rgba(120, 72, 0, 0.35);
+}
+.workshop-level-card .stars {
+  font-size: 22px;
+  text-shadow: 0 1px 0 #d99a00;
+}
+
+/* 拼字卡 / 任务卡：米白渐变 + 金边 + 阴影；任务标签做成金色小 pill。 */
+.workshop-formed-card {
+  background: linear-gradient(180deg, #fffdf5, #fdf3d8);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.workshop-formed-equation {
+  font-size: 30px;
+}
+.workshop-task-card {
+  background: linear-gradient(180deg, #fffdf5, #fdf3d8);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  font-size: 19px;
+}
+.workshop-task-label {
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  color: #4a3200;
+  border: 1px solid #b8860b;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-right: 6px;
+  box-shadow: 0 2px 4px rgba(120, 72, 0, 0.25);
+}
+
+/* 大字面板：更高、带顶部柔光与内发光；大字改成米白描金，像效果图的发光字。 */
+.workshop-char-panel {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(180deg, #c9efe7, #79c9b9);
+  border: 3px solid #d9a441;
+  border-radius: 16px;
+  min-height: 176px;
+  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(20, 60, 50, 0.15);
+}
+.workshop-big-char {
+  font-size: 104px;
+  font-weight: 800;
+  color: #fdf6dd;
+  text-shadow:
+    0 2px 0 #b8860b,
+    0 0 22px rgba(255, 240, 180, 0.7),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.workshop-learn-card .big-char {
+  font-size: 80px;
+}
+
+/* 进度条：金边 + 内阴影轨道 + 金色渐变填充。 */
+.workshop-progress-bar {
+  border: 2px solid #d9a441;
+  background: #e8e2d0;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+  height: 16px;
+}
+.workshop-progress-fill {
+  background: linear-gradient(180deg, #fbe08a, #e8a91c);
+}
+
+/* 工具箱与工坊布局：更蓬松的米白金边箱。 */
+.workshop-toolbox {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf5, #fdf3d8);
+  box-shadow: 0 4px 12px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.workshop-toolbox-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #8a6d1f;
+}
+.workshop-forge-layout {
+  gap: 14px;
+}
+.workshop-equation {
+  font-size: 24px;
+}
+.workshop-info-lines p {
+  margin: 6px 0;
+  font-size: 17px;
+}
+.workshop-phonetic-tray {
+  gap: 10px;
+}
+.workshop-submit {
+  background: linear-gradient(180deg, #63cdbb, #2f9d8c);
+  border: 2px solid #d9a441;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 图鉴格子：加阴影，字更大。 */
+.workshop-radical {
+  box-shadow: 0 3px 8px rgba(20, 60, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+}
+.workshop-radical .glyph {
+  font-size: 36px;
+}
+
+/* P2 档案馆：顶部柔光 + 更立体的金色标题；行更高更蓬松，未解锁行也保留可读性；
+   密码气泡加小尾巴；解锁计数收进米白 pill。 */
+.workshop-page-archive {
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #9fd2c2, #5eae9d 55%, #4b9c8c);
+  padding: 16px 12px;
+  border-radius: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+.workshop-archive-title {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fbe9a8;
+  text-shadow:
+    0 2px 0 #b8860b,
+    0 3px 0 rgba(0, 0, 0, 0.1),
+    0 6px 14px rgba(0, 0, 0, 0.28);
+}
+.workshop-archive-pill {
+  border: 2px solid #d9a441;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  font-size: 15px;
+}
+.workshop-radical-row {
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 10px rgba(20, 60, 50, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+.workshop-radical-row.locked {
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.1);
+}
+.workshop-radical-tile {
+  width: 60px;
+  height: 60px;
+  font-size: 34px;
+  border-radius: 14px;
+  border: 1px solid rgba(180, 140, 40, 0.35);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.workshop-radical-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2f2a1a;
+}
+.workshop-radical-meta .workshop-muted {
+  color: #6b5d3f;
+}
+.workshop-radical-bubble {
+  position: relative;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(120, 72, 0, 0.18);
+}
+.workshop-radical-bubble::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 28px;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-top: 1px solid #d9c98a;
+  border-left: 1px solid #d9c98a;
+  transform: rotate(45deg);
+}
+.workshop-unlock-count {
+  background: rgba(255, 253, 245, 0.85);
+  border: 1px solid #d9c98a;
+  border-radius: 999px;
+  padding: 6px 12px;
+  box-shadow: 0 2px 6px rgba(20, 60, 50, 0.12);
+}
+
+/* P7 转盘：天空渐变加顶部柔光；转盘加双层金环与投影；中心改成金色渐变奖章；
+   扇区字更大更粗、带白边；指针改成金色渐变。 */
+.workshop-page-wheel {
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.45), transparent 60%),
+    linear-gradient(180deg, #cfe8f7, #a8d4ef 55%, #8fc6ea);
+  padding: 16px 12px;
+  border-radius: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.workshop-wheel-title {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 8px rgba(20, 60, 90, 0.18);
+}
+.workshop-wheel-circle {
+  box-shadow:
+    0 0 0 4px #fff3c4,
+    0 0 0 8px #d9a441,
+    0 12px 28px rgba(20, 60, 90, 0.35),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+.workshop-wheel-center {
+  background: radial-gradient(circle at 35% 30%, #fffbe0, #f6c453 65%, #e8a91c);
+  border: 3px solid #b8860b;
+  font-size: 48px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.workshop-wheel-label {
+  font-size: 36px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+.workshop-wheel-pointer {
+  background: linear-gradient(180deg, #fbe08a, #e8a91c);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+.workshop-wheel-spin {
+  margin: 12px auto;
+}
+
+/* P9 工坊：米白底加顶部柔光、金边加粗、整体投影。 */
+.workshop-page-forge {
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+    #fffdf5;
+  border: 3px solid #d9a441;
+  border-radius: 16px;
+  padding: 16px 12px;
+  box-shadow: 0 6px 18px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}

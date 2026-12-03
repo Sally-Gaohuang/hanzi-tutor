@@ -1,0 +1,17 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "hanzi_laoshi"
+      ],
+      "front_man": "hanzi_laoshi",
+      "network": "hanzi_laoshi",
+      "url": "hanzi_laoshi"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}
