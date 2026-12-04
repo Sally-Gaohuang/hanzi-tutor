@@ -309,6 +309,52 @@ test("page flow: a full stage-1 easy level plays through to 3 stars", () => {
   );
 });
 
+test("page: the Bao family page shows the four-panel comic, other families do not", () => {
+  // The Bao family page (P3) carries the four-panel comic as its learning
+  // image; no other family page does.
+  document.getElementById("workshop-nav-home").dispatch("click");
+  clickViewCard("workshop-stage-card");
+  const baoCard = document
+    .getElementById("workshop-view")
+    .querySelectorAll("div")
+    .find((item) => item.className === "workshop-family-card");
+  assert.ok(baoCard, "No unlocked workshop family card.");
+  baoCard.dispatch("click");
+  // First visit to the Bao family shows its notice; confirm it to stay on P3.
+  clickModalButton(TEXT.P3.BTN_NOTICE_CONFIRM);
+  const baoImages = document
+    .getElementById("workshop-view")
+    .querySelectorAll("img");
+  assert.equal(baoImages.length, 1);
+  assert.equal(baoImages[0].getAttribute("src"), "assets/comic-bao.webp");
+  assert.match(baoImages[0].getAttribute("alt"), /包/);
+  const figure = document
+    .getElementById("workshop-view")
+    .querySelectorAll("figure")
+    .find((item) => item.className === "workshop-comic");
+  assert.ok(figure, "No workshop comic figure on the Bao family page.");
+  // The next family (Qing, unlocked by the Bao easy level) shows no comic.
+  clickViewButton(TEXT.P3.BTN_BACK_FAMILY_OVERVIEW);
+  const qingCard = document
+    .getElementById("workshop-view")
+    .querySelectorAll("div")
+    .filter((item) => item.className === "workshop-family-card")
+    .find((item) =>
+      item.children.some(
+        (child) => child.tag === "h3" && child.textContent.startsWith("青"),
+      ),
+    );
+  assert.ok(qingCard, "No workshop family card for 青.");
+  qingCard.dispatch("click");
+  assert.equal(
+    document.getElementById("workshop-view").querySelectorAll("img").length,
+    0,
+  );
+  clickViewButton(TEXT.P3.BTN_BACK_FAMILY_OVERVIEW);
+  clickViewButton(TEXT.P2.BTN_BACK_HOME);
+  assert.match(viewText(), /阶段一 偏旁档案馆/);
+});
+
 test("agent flow: the wheel refuses an invalid spin, then plays a level", async () => {
   for (const familyId of ["青", "尧", "巴", "马"]) {
     playLevel(1, familyId, "easy");

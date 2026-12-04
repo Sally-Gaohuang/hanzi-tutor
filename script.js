@@ -1244,6 +1244,17 @@ function renderWorkshopP3(view) {
   view.append(
     element("h3", TEXT.P3.PAGE_TITLE_TEMPLATE.replace("{family}", familyId)),
   );
+  if (familyId === "包") {
+    const figure = element("figure", undefined, "workshop-comic");
+    const comic = document.createElement("img");
+    comic.setAttribute("src", "assets/comic-bao.webp");
+    comic.setAttribute(
+      "alt",
+      "形声字“包”四格漫画：认识声旁包，氵+包=泡，火+包=炮，足+包=跑",
+    );
+    figure.append(comic);
+    view.append(figure);
+  }
   if (
     (familyId === "包" || familyId === "马") &&
     !workshopGame.state.visitedFamilyNotice[familyId]

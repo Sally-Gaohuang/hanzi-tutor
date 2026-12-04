@@ -458,6 +458,18 @@ body > dialog button {
 .workshop-learn-card .big-char {
   font-size: 64px;
 }
+.workshop-comic {
+  margin: 12px 0;
+  border: 2px solid #bfe3dd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.workshop-comic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .workshop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
