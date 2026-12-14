@@ -1286,3 +1286,396 @@ body > dialog button {
   padding: 16px 12px;
   box-shadow: 0 6px 18px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
 }
+
+/* V1 (2026-12-15): homepage with three big buttons, folded help/menu,
+   character-card collection and the share image. Mobile-first; the calm
+   rice-white / teal / gold 国风 palette of the workshop pages. */
+[hidden] {
+  display: none !important;
+}
+.home-hero {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.home-hero h1 {
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #14665a;
+  text-shadow:
+    0 2px 0 #fbe9a8,
+    0 4px 10px rgba(120, 72, 0, 0.22);
+  margin: 8px 0 2px;
+}
+.home-subtitle {
+  margin: 0;
+  letter-spacing: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a6d1f;
+  text-transform: uppercase;
+}
+.home-guide {
+  font-size: 19px;
+  font-weight: 700;
+  color: #2f2a1a;
+  margin: 16px 0 0;
+}
+.home-actions {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 16px;
+}
+.home-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 78px;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  border-radius: 16px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.home-btn:active {
+  transform: translateY(1px);
+}
+.home-btn-title {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+.home-btn-sub {
+  font-size: 15px;
+  opacity: 0.88;
+}
+.home-btn-start {
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  border: 2px solid #b8860b;
+  color: #4a3200;
+  box-shadow: 0 6px 16px rgba(120, 72, 0, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+.home-btn-race {
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  border: 2px solid #0e4d43;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(20, 102, 90, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.home-btn-cards {
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  color: #14665a;
+  box-shadow: 0 6px 16px rgba(120, 72, 0, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.home-toggles {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 4px 0 12px;
+}
+.home-toggles button {
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+.home-panel {
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 0 0 16px;
+  box-shadow: 0 4px 12px rgba(120, 72, 0, 0.14);
+  line-height: 1.6;
+}
+.home-panel h2 {
+  margin-top: 0;
+  color: #14665a;
+}
+.home-menu {
+  display: grid;
+  gap: 10px;
+}
+.home-menu button {
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1.5px solid #7fc4b8;
+  background: #ffffff;
+  color: #14665a;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Status line as a pill bar; streak as dots. */
+#workshop-topinfo {
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 1.5px solid #d9a441;
+  border-radius: 999px;
+  padding: 8px 14px;
+  text-align: center;
+  font-size: 15px;
+  box-shadow: 0 2px 6px rgba(120, 72, 0, 0.12);
+}
+.workshop-streak-dots {
+  color: #e8a91c;
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+
+/* Craft-master badge medallion. */
+.workshop-badge-medallion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 6px 16px 6px 10px;
+  margin: 8px 0;
+  font-weight: 800;
+}
+.workshop-badge-medallion.earned {
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  border: 2px solid #b8860b;
+  color: #4a3200;
+  box-shadow: 0 4px 10px rgba(120, 72, 0, 0.3);
+}
+.workshop-badge-medallion.locked {
+  background: #f0f2f4;
+  border: 2px dashed #c3ccd3;
+  color: #8a97a3;
+}
+.workshop-badge-star {
+  font-size: 24px;
+  line-height: 1;
+}
+.workshop-badge-medallion.earned .workshop-badge-star {
+  color: #a31621;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Correct-answer character card popup. */
+.char-card-popup {
+  position: relative;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(180deg, #fffdf5, #fdf3d8);
+  border: 3px solid #d9a441;
+  outline: 1.5px solid #b8860b;
+  outline-offset: -9px;
+  border-radius: 16px;
+  padding: 22px 18px 14px;
+  margin: 14px 0 4px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(120, 72, 0, 0.25);
+  animation: char-card-in 0.45s ease both;
+}
+@keyframes char-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92) rotate(-1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+.char-card-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #14665a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  padding: 4px 10px 4px 12px;
+  border-radius: 6px;
+  transform: rotate(3deg);
+  box-shadow: 0 3px 8px rgba(20, 60, 50, 0.3);
+}
+.char-card-badge.is-new {
+  background: #a31621;
+  animation: char-card-badge-pop 0.5s ease 0.15s both;
+}
+@keyframes char-card-badge-pop {
+  from {
+    opacity: 0;
+    transform: rotate(14deg) scale(1.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(3deg) scale(1);
+  }
+}
+.char-card-glyph {
+  font-size: 88px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #1f2328;
+  text-shadow: 0 2px 0 #fbe9a8, 0 6px 14px rgba(120, 72, 0, 0.25);
+}
+.char-card-pinyin {
+  font-size: 23px;
+  font-weight: 800;
+  color: #14665a;
+  margin: 2px 0 8px;
+}
+.char-card-line {
+  font-size: 16px;
+  margin: 4px 0;
+}
+.char-card-kin {
+  font-size: 14px;
+  color: #6b5d3f;
+  margin: 8px 0 4px;
+}
+.char-card-progress {
+  font-size: 14px;
+  font-weight: 800;
+  color: #14665a;
+  margin: 8px 0 2px;
+}
+
+/* 我的字卡集 collection page. */
+.workshop-page-collection {
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+    #fffdf5;
+  border: 3px solid #d9a441;
+  border-radius: 16px;
+  padding: 16px 12px;
+  box-shadow: 0 6px 18px rgba(120, 72, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.workshop-collection-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #14665a;
+  margin: 4px 0;
+}
+.workshop-collection-progress {
+  font-weight: 800;
+  color: #14665a;
+}
+.char-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+.char-card-tile {
+  box-sizing: border-box;
+  min-height: 108px;
+  border-radius: 14px;
+  padding: 12px 4px 10px;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  box-shadow: 0 3px 8px rgba(120, 72, 0, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.char-card-tile.locked {
+  background: #f0f2f4;
+  border: 2px dashed #c3ccd3;
+  box-shadow: none;
+}
+.char-card-tile-glyph {
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #1f2328;
+}
+.char-card-tile.locked .char-card-tile-glyph {
+  color: #b6bfc7;
+}
+.char-card-tile-pinyin {
+  font-size: 14px;
+  font-weight: 700;
+  color: #14665a;
+}
+.char-card-tile.locked .char-card-tile-pinyin {
+  color: #8a97a3;
+  font-weight: 400;
+}
+.char-card-tile-example {
+  font-size: 14px;
+  color: #6b5d3f;
+}
+
+/* Result screen: unlocked tiles and the share button/preview. */
+.workshop-unlocked {
+  margin: 16px 0;
+}
+.workshop-unlocked-label {
+  font-weight: 800;
+  color: #14665a;
+  margin: 0 0 8px;
+}
+.workshop-unlocked-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.workshop-unlocked-tile {
+  width: 74px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  padding: 8px 0 6px;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  box-shadow: 0 3px 8px rgba(120, 72, 0, 0.16);
+  animation: char-card-in 0.45s ease both;
+}
+.workshop-unlocked-glyph {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.workshop-unlocked-pinyin {
+  font-size: 13px;
+  font-weight: 700;
+  color: #14665a;
+}
+.workshop-share-btn {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 14px 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.workshop-share-preview-wrap {
+  text-align: center;
+}
+.workshop-share-preview {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(120, 72, 0, 0.2);
+}
+
+/* V1 phone-width tidy-ups from the first screenshot pass. */
+.home-hero .motto {
+  font-size: 16px;
+}
+#workshop-topinfo {
+  border-radius: 18px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.workshop-question-top {
+  font-size: 15px;
+}

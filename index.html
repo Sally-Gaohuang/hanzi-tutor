@@ -1,43 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hanzi Tutor — learn 31 Chinese characters</title>
+  <title>偏旁密码 · 形声字工坊 — Hanzi Tutor</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main>
-    <header>
-      <h1>Hanzi Tutor</h1>
-      <p>Learn 31 Chinese characters: their pinyin, meaning, and example words. Then play <strong>偏旁密码 · 形声字工坊</strong>: three stages from the radical archive to the character workshop, climbing easy to hard — or take a 5-question quiz, or play the radical race: build 5 characters from their parts against the clock. You can also ask the tutor below to quiz you or start a game.</p>
+    <header class="home-hero">
+      <h1>偏旁密码 · 形声字工坊</h1>
+      <p class="home-subtitle">Hanzi Tutor</p>
+      <p class="home-guide">汉字是密码：偏旁管意思，声旁管读音。</p>
       <p class="motto">发奋识遍天下字，立志读尽人间书。—— 苏轼</p>
-      <p><strong>Draft bank:</strong> the 31 characters below are a draft list. Sally has not verified every entry yet, so treat the entries as a practice set, not a published reference.</p>
+      <nav class="home-actions" aria-label="开始游戏">
+        <button id="home-start" class="home-btn home-btn-start" type="button">
+          <span class="home-btn-title">开始闯关</span>
+          <span class="home-btn-sub">偏旁密码 · 形声字工坊</span>
+        </button>
+        <button id="home-race" class="home-btn home-btn-race" type="button">
+          <span class="home-btn-title">拼字竞速</span>
+          <span class="home-btn-sub">30 秒拼出 5 个汉字</span>
+        </button>
+        <button id="home-cards" class="home-btn home-btn-cards" type="button">
+          <span class="home-btn-title">我的字卡集</span>
+          <span class="home-btn-sub" id="home-cards-progress">答对汉字，收集字卡</span>
+        </button>
+      </nav>
+      <p class="home-toggles">
+        <button id="home-help-toggle" type="button" aria-expanded="false" aria-controls="home-help">怎么玩</button>
+        <button id="home-menu-toggle" type="button" aria-expanded="false" aria-controls="home-menu">更多功能</button>
+      </p>
+      <div id="home-help" class="home-panel" hidden>
+        <h2>怎么玩</h2>
+        <p>《偏旁密码 · 形声字工坊》分三关递进：① 偏旁档案馆——认识偏旁，答题解锁；② 声旁转盘——转动偏旁，和声旁拼出新字；③ 造字工坊——60 秒限时造字。每答对一个汉字，就能把它的字卡收入「我的字卡集」。拼字竞速是 30 秒拼 5 个字的计时游戏。免费，无需注册，进度存在这个浏览器里。</p>
+        <p>Learn 31 Chinese characters: their pinyin, meaning, and example words. Then play <strong>偏旁密码 · 形声字工坊</strong>: three stages from the radical archive to the character workshop, climbing easy to hard — or take a 5-question quiz, or play the radical race: build 5 characters from their parts against the clock. You can also ask the tutor to quiz you or start a game.</p>
+        <p><strong>Draft bank:</strong> the 31 characters in the character-card section are a draft list. Sally has not verified every entry yet, so treat the entries as a practice set, not a published reference.</p>
+      </div>
+      <div id="home-menu" class="home-panel home-menu" hidden>
+        <button id="menu-learn" type="button">字卡学习</button>
+        <button id="menu-quiz" type="button">小测验</button>
+        <button id="menu-assistant" type="button">AI 助教</button>
+      </div>
     </header>
 
-    <section id="learn" aria-label="Character card">
-      <h2>Character card</h2>
-      <div class="card" id="char-card">
-        <div id="card-char" class="big-char">学</div>
-        <p><span id="card-pinyin">xué</span></p>
-        <p><span id="card-meaning-en">to learn; study</span> · <span id="card-meaning-cn">学习</span></p>
-        <ul id="card-words"></ul>
-        <p id="card-note"></p>
-      </div>
-      <h3>Pick a character</h3>
-      <div id="char-picker" class="picker" role="group" aria-label="Characters"></div>
+    <section id="workshop" aria-label="偏旁密码 · 形声字工坊" hidden>
+      <h2 id="workshop-title">偏旁密码 · 形声字工坊</h2>
+      <p><button id="workshop-intro-toggle" type="button" aria-expanded="false" aria-controls="workshop-intro">玩法详情 ▸</button></p>
+      <p id="workshop-intro" hidden>形声字就像密码组合：形旁告诉你这个字和什么有关，声旁提示这个字大概怎么读。三关递进，从偏旁档案馆到声旁转盘，再到造字工坊。免费，无需注册。</p>
+      <p id="workshop-topinfo"></p>
+      <p id="workshop-nav">
+        <button id="workshop-nav-home" type="button">首页</button>
+        <button id="workshop-nav-cards" type="button">字卡集</button>
+        <button id="workshop-nav-gallery" type="button">📖 偏旁图鉴</button>
+        <button id="workshop-nav-wrongbook" type="button">❌ 错题本</button>
+        <button id="workshop-nav-rulecards" type="button">🗂 规律总结卡</button>
+      </p>
+      <div id="workshop-view"></div>
+      <p id="workshop-toast" role="status"></p>
+      <div id="workshop-modal" hidden></div>
     </section>
 
-    <section id="quiz" aria-label="Quiz">
-      <h2>Quiz</h2>
-      <p id="quiz-status">No quiz yet. Start one below, or ask the tutor to quiz you.</p>
-      <p id="quiz-question"></p>
-      <div id="quiz-options" class="options"></div>
-      <p id="quiz-result"></p>
-      <button id="quiz-start" type="button">Start a new quiz</button>
-    </section>
-
-    <section id="race" aria-label="Radical race game">
+    <section id="race" aria-label="Radical race game" hidden>
       <h2>拼字竞速 Radical Race</h2>
       <p>Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
       <p><strong>Draft decompositions:</strong> the component splits in this game are a draft. Sally has not verified every entry yet.</p>
@@ -69,23 +93,29 @@
       <p>想系统学汉字？看看 <a href="https://www.possiblehanzi.com">Possible Hanzi</a> →</p>
     </section>
 
-    <section id="workshop" aria-label="偏旁密码 · 形声字工坊">
-      <h2 id="workshop-title">偏旁密码 · 形声字工坊</h2>
-      <p><button id="workshop-intro-toggle" type="button" aria-expanded="false" aria-controls="workshop-intro">玩法详情 ▸</button></p>
-      <p id="workshop-intro" hidden>形声字就像密码组合：形旁告诉你这个字和什么有关，声旁提示这个字大概怎么读。三关递进，从偏旁档案馆到声旁转盘，再到造字工坊。免费，无需注册。</p>
-      <p id="workshop-topinfo"></p>
-      <p id="workshop-nav">
-        <button id="workshop-nav-home" type="button">首页</button>
-        <button id="workshop-nav-gallery" type="button">📖 偏旁图鉴</button>
-        <button id="workshop-nav-wrongbook" type="button">❌ 错题本</button>
-        <button id="workshop-nav-rulecards" type="button">🗂 规律总结卡</button>
-      </p>
-      <div id="workshop-view"></div>
-      <p id="workshop-toast" role="status"></p>
-      <div id="workshop-modal" hidden></div>
+    <section id="learn" aria-label="Character card" hidden>
+      <h2>Character card</h2>
+      <div class="card" id="char-card">
+        <div id="card-char" class="big-char">学</div>
+        <p><span id="card-pinyin">xué</span></p>
+        <p><span id="card-meaning-en">to learn; study</span> · <span id="card-meaning-cn">学习</span></p>
+        <ul id="card-words"></ul>
+        <p id="card-note"></p>
+      </div>
+      <h3>Pick a character</h3>
+      <div id="char-picker" class="picker" role="group" aria-label="Characters"></div>
     </section>
 
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <section id="quiz" aria-label="Quiz" hidden>
+      <h2>Quiz</h2>
+      <p id="quiz-status">No quiz yet. Start one below, or ask the tutor to quiz you.</p>
+      <p id="quiz-question"></p>
+      <div id="quiz-options" class="options"></div>
+      <p id="quiz-result"></p>
+      <button id="quiz-start" type="button">Start a new quiz</button>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading" hidden>
       <h2 id="assistant-heading">Ask the tutor</h2>
       <p>Hanzi Laoshi can show you a character, quiz you, mark your answers, play the 偏旁密码 workshop game and the radical race game with you, and find idioms from the <a href="https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/">Idiom Library</a> — a separate demo site.</p>
       <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You bring your own key: it stays in your browser, and the tutor never asks for passwords or payment details. You confirm anything that cannot be undone before it happens.</p>

@@ -11,6 +11,7 @@ import { WorkshopGame } from "./workshop.js";
 import TEXT from "./workshop-text.js";
 import {
   FAMILY_ORDER,
+  allWorkshopChars,
   collectibleRadicalsForFamily,
   familyById,
   familyLearnChars,
@@ -203,6 +204,21 @@ function element(tag, text, className) {
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+// V1 homepage: the game, race, learn, quiz and assistant sections start
+// folded away behind the homepage buttons and menu. Revealing a section
+// unhides it and scrolls it into view; revealing an already-open section
+// does nothing, so in-game navigation never makes the page jump.
+function revealSection(id) {
+  const section = document.getElementById(id);
+  if (!section || !section.hidden) {
+    return;
+  }
+  section.hidden = false;
+  if (typeof section.scrollIntoView === "function") {
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function renderPicker() {
@@ -445,6 +461,7 @@ export function showCharacter(charId) {
   currentCharId = charId;
   version++;
   renderCard();
+  revealSection("learn");
   return {
     ok: true,
     character: { ...entry, examples: entry.examples.map((ex) => ({ ...ex })) },
@@ -461,6 +478,7 @@ export function startQuiz() {
   };
   version++;
   renderQuiz();
+  revealSection("quiz");
   return { ok: true, quiz: publicQuiz(), version };
 }
 
@@ -561,6 +579,7 @@ export function startRace() {
   raceBest = loadRaceBest(raceBestKey(result.race.family));
   version++;
   renderRace();
+  revealSection("race");
   startRaceTimer();
   return { ...result, version };
 }
@@ -576,6 +595,7 @@ export function startFamilyRace(familyId) {
   raceBest = loadRaceBest(raceBestKey(result.race.family));
   version++;
   renderRace();
+  revealSection("race");
   startRaceTimer();
   return { ...result, version };
 }
@@ -713,7 +733,7 @@ function showWorkshopToast(text) {
   }, 3000);
 }
 
-function openWorkshopModal({ title, body, buttons }) {
+function openWorkshopModal({ title, body, buttons, content }) {
   const modal = document.getElementById("workshop-modal");
   modal.replaceChildren();
   modal.hidden = false;
@@ -723,6 +743,11 @@ function openWorkshopModal({ title, body, buttons }) {
     for (const line of String(body).split("\n")) {
       box.append(element("p", line));
     }
+  }
+  // V1: optional rich content (character card, share-image preview) between
+  // the text and the buttons.
+  if (content) {
+    box.append(content);
   }
   const row = element("div", undefined, "workshop-modal-buttons");
   for (const button of buttons) {
@@ -748,6 +773,106 @@ function closeWorkshopModal() {
   const modal = document.getElementById("workshop-modal");
   modal.replaceChildren();
   modal.hidden = true;
+}
+
+// V1: the 国风 character card shown when an answer is correct — big glyph,
+// pinyin, radical meaning, example word and one family knowledge line. The
+// card is saved into 我的字卡集 by the game logic; this only renders it.
+function characterCardNode(card, collection) {
+  const entry = workshopCharById(card.char);
+  const node = element("div", undefined, "char-card-popup");
+  if (!entry) {
+    return node;
+  }
+  node.append(
+    element(
+      "span",
+      card.isNew ? TEXT.V1.CARD_NEW_BADGE : TEXT.V1.CARD_OWNED_BADGE,
+      `char-card-badge${card.isNew ? " is-new" : ""}`,
+    ),
+  );
+  node.append(element("div", entry.char, "char-card-glyph"));
+  node.append(element("p", entry.pinyin, "char-card-pinyin"));
+  node.append(
+    element(
+      "p",
+      TEXT.V1.CARD_RADICAL_LINE.replace("{radical}", entry.radical).replace(
+        "{meaning}",
+        entry.radicalMeaning,
+      ),
+      "char-card-line",
+    ),
+  );
+  node.append(
+    element(
+      "p",
+      TEXT.V1.CARD_EXAMPLE_LINE.replace("{example}", entry.example),
+      "char-card-line",
+    ),
+  );
+  const kin = allWorkshopChars()
+    .filter(
+      (other) => other.phonetic === entry.phonetic && other.id !== entry.id,
+    )
+    .slice(0, 4)
+    .map((other) => other.char);
+  if (kin.length > 0) {
+    node.append(
+      element(
+        "p",
+        TEXT.V1.CARD_FAMILY_LINE.replaceAll("{phonetic}", entry.phonetic).replace(
+          "{chars}",
+          kin.join("、"),
+        ),
+        "char-card-kin",
+      ),
+    );
+  }
+  if (collection) {
+    node.append(
+      element(
+        "p",
+        TEXT.V1.CARD_COLLECTED_LINE.replace(
+          "X",
+          String(collection.collected),
+        ).replace("Y", String(collection.total)),
+        "char-card-progress",
+      ),
+    );
+  }
+  return node;
+}
+
+// V1: the craft-master badge as a medallion instead of plain text.
+function badgeMedallionNode() {
+  const earned = workshopGame.state.badgeCraftMaster;
+  const node = element(
+    "div",
+    undefined,
+    `workshop-badge-medallion${earned ? " earned" : " locked"}`,
+  );
+  node.append(element("span", "★", "workshop-badge-star"));
+  node.append(
+    element(
+      "span",
+      earned ? TEXT.V1.BADGE_EARNED : TEXT.V1.BADGE_LOCKED,
+      "workshop-badge-label",
+    ),
+  );
+  return node;
+}
+
+// V1: keep the homepage 字卡集 button's progress label current.
+function updateHomeCardsProgress() {
+  const label = document.getElementById("home-cards-progress");
+  if (!label) {
+    return;
+  }
+  const progress = workshopGame.collectionProgress();
+  label.textContent = TEXT.V1.HOME_CARDS_PROGRESS.replace(
+    "X",
+    String(progress.collected),
+  ).replace("Y", String(progress.total));
 }
 
 function stopWorkshopTimer() {
@@ -791,6 +916,7 @@ function showWorkshop(pageId, opts = {}) {
   workshopPage = { id: pageId, ...opts };
   workshopGame.setLastPage(pageId);
   version++;
+  revealSection("workshop");
   renderWorkshop();
 }
 
@@ -804,6 +930,9 @@ function workshopPageClass(pageId) {
   if (pageId === "P8" || pageId === "P9") {
     return "workshop-view workshop-page-forge";
   }
+  if (pageId === "PD") {
+    return "workshop-view workshop-page-collection";
+  }
   return "workshop-view";
 }
 
@@ -811,6 +940,14 @@ function renderWorkshop() {
   const topinfo = document.getElementById("workshop-topinfo");
   if (topinfo) {
     topinfo.textContent = workshopTopInfo();
+  }
+  // V1: homepage collection progress and the wrong-book count stay current.
+  updateHomeCardsProgress();
+  const wrongbookNav = document.getElementById("workshop-nav-wrongbook");
+  if (wrongbookNav) {
+    const count = workshopGame.state.wrongBook.length;
+    wrongbookNav.textContent =
+      count > 0 ? `${TEXT.P1.NAV_WRONGBOOK} (${count})` : TEXT.P1.NAV_WRONGBOOK;
   }
   const view = document.getElementById("workshop-view");
   view.replaceChildren();
@@ -848,6 +985,7 @@ function renderWorkshop() {
     PA: renderWorkshopPA,
     PB: renderWorkshopPB,
     PC: renderWorkshopPC,
+    PD: renderWorkshopPD,
   };
   (renderers[workshopPage.id] || renderWorkshopP1)(view);
   const modalOpen = !document.getElementById("workshop-modal").hidden;
@@ -1138,6 +1276,7 @@ function renderWorkshopP0(view) {
 
 function renderWorkshopP1(view) {
   view.append(element("h3", TEXT.P1.PAGE_TITLE));
+  view.append(badgeMedallionNode());
   const stage1 = element("div", undefined, "workshop-stage-card");
   stage1.append(element("h3", TEXT.P1.CARD_STAGE1_TITLE));
   stage1.addEventListener("click", () => showWorkshop("P2"));
@@ -1180,7 +1319,7 @@ function renderWorkshopP1(view) {
     wsButton("重置进度", () =>
       openWorkshopModal({
         title: "重置进度",
-        body: "这会删除全部偏旁密码进度、分数、图鉴、错题本和规律卡，回到一开始。这个操作不能撤销。",
+        body: "这会删除全部偏旁密码进度、分数、图鉴、字卡集、错题本和规律卡，回到一开始。这个操作不能撤销。",
         buttons: [
           {
             label: TEXT.GLOBAL.BTN_RESET,
@@ -1299,7 +1438,7 @@ function renderWorkshopP3(view) {
 }
 
 function renderWorkshopQuestion(view, question, constants) {
-  const top = element("p");
+  const top = element("p", undefined, "workshop-question-top");
   top.append(element("span", `${constants.TOP_FAMILY}${question.family}  `));
   top.append(
     element(
@@ -1308,7 +1447,17 @@ function renderWorkshopQuestion(view, question, constants) {
     ),
   );
   top.append(element("span", `${constants.TOP_SCORE}${question.score}  `));
-  top.append(element("span", `${constants.TOP_STREAK}${question.streak}`));
+  top.append(element("span", `${constants.TOP_STREAK}${question.streak} `));
+  // V1: the streak as dots (three first-try correct answers earn the bonus),
+  // so the run is visible at a glance, not just a number.
+  const dots = element(
+    "span",
+    "●".repeat(Math.min(question.streak, 3)) +
+      "○".repeat(Math.max(0, 3 - question.streak)),
+    "workshop-streak-dots",
+  );
+  dots.setAttribute("aria-label", `${TEXT.V1.STREAK_LABEL} ${question.streak}`);
+  top.append(dots);
   view.append(top);
   if (question.timeLimitSeconds !== undefined) {
     const timer = element("p", `还剩 ${question.timeLimitSeconds} 秒`);
@@ -1357,6 +1506,28 @@ function renderWorkshopP4(view) {
       showWorkshop("P3", { family: session.familyId }),
     ),
   );
+}
+
+// V1: the cards unlocked this session, as mini tiles on the result screen.
+function unlockedCardsRow(result) {
+  const unlocked = result.unlockedCards || [];
+  if (unlocked.length === 0) {
+    return null;
+  }
+  const wrap = element("div", undefined, "workshop-unlocked");
+  wrap.append(element("p", TEXT.V1.SHARE_UNLOCKED, "workshop-unlocked-label"));
+  const row = element("div", undefined, "workshop-unlocked-row");
+  for (const charId of unlocked) {
+    const entry = workshopCharById(charId);
+    const tile = element("div", undefined, "workshop-unlocked-tile");
+    tile.append(element("div", charId, "workshop-unlocked-glyph"));
+    if (entry) {
+      tile.append(element("div", entry.pinyin, "workshop-unlocked-pinyin"));
+    }
+    row.append(tile);
+  }
+  wrap.append(row);
+  return wrap;
 }
 
 function renderWorkshopP5(view) {
@@ -1420,6 +1591,17 @@ function renderWorkshopP5(view) {
     view.append(element("p", TEXT.P5.FAIL_TITLE));
   }
   renderScoreLines(view, result.scoreBreakdown);
+  const unlockedRow = unlockedCardsRow(result);
+  if (unlockedRow) {
+    view.append(unlockedRow);
+  }
+  view.append(
+    wsButton(
+      TEXT.V1.BTN_SHARE_IMAGE,
+      () => showShareImage(result),
+      "workshop-btn-primary workshop-share-btn",
+    ),
+  );
   if (!result.passed) {
     view.append(
       wsButton(
@@ -1853,6 +2035,17 @@ function renderWorkshopP10(view) {
   );
   view.append(element("p", TEXT.P10.FINISH_TEXT));
   renderScoreLines(view, result.scoreBreakdown);
+  const unlockedRow = unlockedCardsRow(result);
+  if (unlockedRow) {
+    view.append(unlockedRow);
+  }
+  view.append(
+    wsButton(
+      TEXT.V1.BTN_SHARE_IMAGE,
+      () => showShareImage(result),
+      "workshop-btn-primary workshop-share-btn",
+    ),
+  );
   view.append(
     wsButton(
       TEXT.P10.BTN_RETRY_CHALLENGE,
@@ -1934,6 +2127,266 @@ function renderWorkshopPC(view) {
     }
   }
   view.append(wsButton(TEXT.PC.BTN_BACK_HOME, () => showWorkshop("P1")));
+}
+
+// V1: 我的字卡集 — every bank character as a card tile; collected cards are
+// full colour with pinyin and example word, the rest wait as grey slots.
+function renderWorkshopPD(view) {
+  const collection = workshopGame.cardCollection();
+  view.append(element("h3", TEXT.V1.COLLECTION_TITLE, "workshop-collection-title"));
+  view.append(element("p", TEXT.V1.COLLECTION_DESC));
+  view.append(badgeMedallionNode());
+  view.append(
+    element(
+      "p",
+      TEXT.V1.COLLECTION_PROGRESS.replace(
+        "X",
+        String(collection.collectedCount),
+      ).replace("Y", String(collection.total)),
+      "workshop-collection-progress",
+    ),
+  );
+  const bar = element("div", undefined, "workshop-progress-bar");
+  const fill = element("div", undefined, "workshop-progress-fill");
+  fill.style.width =
+    collection.total > 0
+      ? `${Math.round((collection.collectedCount / collection.total) * 100)}%`
+      : "0%";
+  bar.append(fill);
+  view.append(bar);
+  if (collection.collectedCount === 0) {
+    view.append(element("p", TEXT.V1.COLLECTION_EMPTY, "workshop-muted"));
+  }
+  const grid = element("div", undefined, "char-card-grid");
+  for (const card of collection.cards) {
+    const tile = element(
+      "div",
+      undefined,
+      `char-card-tile${card.collected ? " collected" : " locked"}`,
+    );
+    if (card.collected) {
+      tile.append(element("div", card.char, "char-card-tile-glyph"));
+      tile.append(element("div", card.pinyin, "char-card-tile-pinyin"));
+      tile.append(element("div", card.example, "char-card-tile-example"));
+    } else {
+      tile.append(
+        element("div", TEXT.V1.COLLECTION_LOCKED, "char-card-tile-glyph"),
+      );
+      tile.append(
+        element("div", `${card.familyId} 家族`, "char-card-tile-pinyin"),
+      );
+    }
+    grid.append(tile);
+  }
+  view.append(grid);
+  view.append(
+    wsButton(TEXT.V1.HOME_BTN_START, () => showWorkshop("P1"), "workshop-btn-primary"),
+  );
+}
+
+// V1: the share image （生成分享图） — a canvas PNG of the session result:
+// characters unlocked, best streak, collection progress. Suitable to send
+// to teachers and parents. shareImageData is the pure part (tested);
+// drawShareImage renders it and returns a data URL, or null where canvas
+// is unavailable.
+export function shareImageData(result) {
+  return {
+    title: TEXT.V1.SHARE_TITLE,
+    guide: TEXT.V1.HOME_GUIDE,
+    unlocked: [...(result.unlockedCards || [])],
+    bestStreak: result.bestStreak || 0,
+    collection: result.collection || workshopGame.collectionProgress(),
+    score: result.scoreBreakdown ? result.scoreBreakdown.total : 0,
+    stars: typeof result.stars === "number" ? result.stars : null,
+    correctCount: result.correctCount || 0,
+    total: result.total || 0,
+    // Local date, not UTC: the image is shared the same evening in Singapore.
+    date: (() => {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    })(),
+    url: "sally-gaohuang.github.io/hanzi-tutor",
+  };
+}
+
+function shareRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawShareImage(data) {
+  const canvas = document.createElement("canvas");
+  if (typeof canvas.getContext !== "function") {
+    return null;
+  }
+  const W = 750;
+  const H = 1000;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return null;
+  }
+  const font = (weight, size) =>
+    `${weight} ${size}px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
+  // Rice-white ground with a double gold frame.
+  ctx.fillStyle = "#fffdf5";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#d9a441";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(32, 32, W - 64, H - 64);
+  // Title and guiding line.
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#14665a";
+  ctx.font = font("700", 56);
+  ctx.fillText(data.title, W / 2, 128);
+  ctx.fillStyle = "#6b5d3f";
+  ctx.font = font("400", 30);
+  ctx.fillText(data.guide, W / 2, 182);
+  ctx.strokeStyle = "#d9a441";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(90, 214);
+  ctx.lineTo(W - 90, 214);
+  ctx.stroke();
+  // Characters unlocked this session, as card tiles.
+  let y = 282;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#14665a";
+  ctx.font = font("700", 34);
+  ctx.fillText(TEXT.V1.SHARE_UNLOCKED, 70, y);
+  y += 28;
+  const shown = data.unlocked.slice(0, 10);
+  if (shown.length === 0) {
+    ctx.fillStyle = "#59636e";
+    ctx.font = font("400", 30);
+    ctx.fillText(TEXT.V1.SHARE_UNLOCKED_NONE, 70, y + 44);
+    y += 84;
+  } else {
+    const tileW = 110;
+    const tileH = 148;
+    const gap = 15;
+    const perRow = 5;
+    shown.forEach((charId, i) => {
+      const col = i % perRow;
+      const row = Math.floor(i / perRow);
+      const x = 70 + col * (tileW + gap);
+      const top = y + row * (tileH + gap);
+      ctx.fillStyle = "#fff8e7";
+      shareRoundRect(ctx, x, top, tileW, tileH, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#d9a441";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      const entry = workshopCharById(charId);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#1f2328";
+      ctx.font = font("700", 62);
+      ctx.fillText(charId, x + tileW / 2, top + 82);
+      ctx.fillStyle = "#6b5d3f";
+      ctx.font = font("400", 26);
+      ctx.fillText(entry ? entry.pinyin : "", x + tileW / 2, top + 124);
+      ctx.textAlign = "left";
+    });
+    y += Math.ceil(shown.length / perRow) * (tileH + gap) + 16;
+  }
+  // Session stats.
+  const stats = [
+    [TEXT.V1.SHARE_STREAK, `${data.bestStreak}`],
+    [
+      TEXT.V1.SHARE_COLLECTION,
+      `${data.collection.collected} / ${data.collection.total}`,
+    ],
+    [TEXT.V1.SHARE_SCORE, `${data.score}`],
+  ];
+  if (data.stars !== null) {
+    stats.push([TEXT.V1.SHARE_STARS, wsStars(data.stars)]);
+  }
+  y += 30;
+  for (const [label, value] of stats) {
+    ctx.fillStyle = "#6b5d3f";
+    ctx.font = font("400", 32);
+    ctx.fillText(label, 70, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#14665a";
+    ctx.font = font("700", 36);
+    ctx.fillText(value, W - 70, y);
+    ctx.textAlign = "left";
+    y += 58;
+    if (label === TEXT.V1.SHARE_COLLECTION && data.collection.total > 0) {
+      // Collection progress bar under its row.
+      const barW = W - 140;
+      ctx.fillStyle = "#e8e2d0";
+      shareRoundRect(ctx, 70, y - 38, barW, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = "#e8a91c";
+      const fillW = Math.max(
+        16,
+        (barW * data.collection.collected) / data.collection.total,
+      );
+      shareRoundRect(ctx, 70, y - 38, fillW, 16, 8);
+      ctx.fill();
+      y += 22;
+    }
+  }
+  // Footer: motto, date and site.
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#a31621";
+  ctx.font = font("400", 28);
+  ctx.fillText("发奋识遍天下字，立志读尽人间书", W / 2, H - 118);
+  ctx.fillStyle = "#59636e";
+  ctx.font = font("400", 26);
+  ctx.fillText(`${data.date} · ${data.url}`, W / 2, H - 72);
+  return canvas.toDataURL("image/png");
+}
+
+function showShareImage(result) {
+  const url = drawShareImage(shareImageData(result));
+  if (!url) {
+    showWorkshopToast(TEXT.V1.SHARE_FAILED);
+    return;
+  }
+  const content = element("div", undefined, "workshop-share-preview-wrap");
+  const img = document.createElement("img");
+  img.setAttribute("src", url);
+  img.setAttribute("alt", TEXT.V1.BTN_SHARE_IMAGE);
+  img.className = "workshop-share-preview";
+  content.append(img);
+  content.append(element("p", TEXT.V1.SHARE_SAVE_HINT, "workshop-muted"));
+  openWorkshopModal({
+    title: TEXT.V1.BTN_SHARE_IMAGE,
+    body: "",
+    content,
+    buttons: [
+      {
+        label: TEXT.V1.SHARE_DOWNLOAD,
+        primary: true,
+        onClick: () => {
+          const link = document.createElement("a");
+          link.setAttribute("href", url);
+          link.setAttribute("download", "pianpang-mima-share.png");
+          if (document.body && typeof document.body.append === "function") {
+            document.body.append(link);
+          }
+          if (typeof link.click === "function") {
+            link.click();
+          }
+          if (typeof link.remove === "function") {
+            link.remove();
+          }
+        },
+      },
+      { label: TEXT.V1.SHARE_CLOSE, onClick: () => {} },
+    ],
+  });
 }
 
 function showWorkshopResultModals(result) {
@@ -2036,6 +2489,10 @@ export function submitWorkshopAnswer(answer) {
     openWorkshopModal({
       title: TEXT.P4.CORRECT_MODAL_TITLE,
       body,
+      // V1: the collected character card pops up with the feedback.
+      content: result.card
+        ? characterCardNode(result.card, result.collection)
+        : null,
       buttons: [
         {
           label: TEXT.P4.BTN_NEXT_QUESTION,
@@ -2187,7 +2644,13 @@ export function submitWorkshopBuildAnswer(answer) {
     return { ...result, version };
   }
   if (result.correct) {
-    showWorkshopToast(`${TEXT.P4.CORRECT_MODAL_TITLE} +10 分！`);
+    // The 60-second clock keeps running, so no card popup here: a new card
+    // is announced in the toast and waits in 我的字卡集.
+    const cardNote =
+      result.card && result.card.isNew
+        ? ` ${result.card.char} ${TEXT.V1.CHALLENGE_CARD_TOAST}`
+        : "";
+    showWorkshopToast(`${TEXT.P4.CORRECT_MODAL_TITLE} +10 分！${cardNote}`);
   } else {
     showWorkshopToast(
       `${TEXT.P4.WRONG_MODAL_TITLE}，正确答案是：${result.correctAnswer}`,
@@ -2307,6 +2770,9 @@ document
   .getElementById("workshop-nav-home")
   .addEventListener("click", () => showWorkshop("P1"));
 document
+  .getElementById("workshop-nav-cards")
+  .addEventListener("click", () => showWorkshop("PD"));
+document
   .getElementById("workshop-nav-gallery")
   .addEventListener("click", () => showWorkshop("PA"));
 document
@@ -2326,8 +2792,55 @@ document
       : TEXT.GLOBAL.BTN_INTRO_HIDE;
     toggle.setAttribute("aria-expanded", String(!intro.hidden));
   });
+// V1 homepage: three big buttons into the game, the race and the card
+// collection; long instructions and the secondary features stay folded
+// behind 怎么玩 and 更多功能 until tapped.
+document
+  .getElementById("home-start")
+  .addEventListener("click", () => showWorkshop("P1"));
+document
+  .getElementById("home-race")
+  .addEventListener("click", () => revealSection("race"));
+document
+  .getElementById("home-cards")
+  .addEventListener("click", () => showWorkshop("PD"));
+function wireHomeToggle(toggleId, panelId, showLabel, hideLabel) {
+  const toggle = document.getElementById(toggleId);
+  toggle.addEventListener("click", () => {
+    const panel = document.getElementById(panelId);
+    panel.hidden = !panel.hidden;
+    toggle.textContent = panel.hidden ? showLabel : hideLabel;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+}
+wireHomeToggle(
+  "home-help-toggle",
+  "home-help",
+  TEXT.V1.BTN_HOW_TO_PLAY,
+  TEXT.V1.BTN_HOW_TO_PLAY_HIDE,
+);
+wireHomeToggle(
+  "home-menu-toggle",
+  "home-menu",
+  TEXT.V1.BTN_MORE,
+  TEXT.V1.BTN_MORE_HIDE,
+);
+for (const [buttonId, sectionId] of [
+  ["menu-learn", "learn"],
+  ["menu-quiz", "quiz"],
+  ["menu-assistant", "assistant"],
+]) {
+  document.getElementById(buttonId).addEventListener("click", () => {
+    document.getElementById("home-menu").hidden = true;
+    const toggle = document.getElementById("home-menu-toggle");
+    toggle.textContent = TEXT.V1.BTN_MORE;
+    toggle.setAttribute("aria-expanded", "false");
+    revealSection(sectionId);
+  });
+}
 renderPicker();
 renderCard();
 renderQuiz();
 renderRace();
 renderWorkshop();
+updateHomeCardsProgress();

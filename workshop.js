@@ -77,6 +77,9 @@ export const STORAGE_KEYS = [
   "pzmm_visitedFamilyNotice",
   "pzmm_hasSave",
   "pzmm_lastPage",
+  // V1 (2026-12-15): collected character cards （我的字卡集）, char ids in
+  // collection order. Same pzmm_ prefix, so existing progress is untouched.
+  "pzmm_charCards",
 ];
 
 const KEY_TO_FIELD = {
@@ -93,6 +96,7 @@ const KEY_TO_FIELD = {
   pzmm_visitedFamilyNotice: "visitedFamilyNotice",
   pzmm_hasSave: "hasSave",
   pzmm_lastPage: "lastPage",
+  pzmm_charCards: "charCards",
 };
 
 function emptyLevelProgress() {
@@ -128,6 +132,7 @@ export function defaultState() {
     ),
     hasSave: false,
     lastPage: "",
+    charCards: [],
   };
 }
 
@@ -251,6 +256,7 @@ export class WorkshopGame {
         pzmm_visitedFamilyNotice: state.visitedFamilyNotice,
         pzmm_hasSave: state.hasSave,
         pzmm_lastPage: state.lastPage,
+        pzmm_charCards: state.charCards,
       };
       for (const [key, value] of Object.entries(values)) {
         this.storage.setItem(key, JSON.stringify(value));
@@ -355,6 +361,9 @@ export class WorkshopGame {
       radicalTotal: RADICALS.length,
       ruleCards: [...this.state.ruleCards],
       wrongBookCount: this.state.wrongBook.length,
+      charCards: [...this.state.charCards],
+      charCardCount: this.state.charCards.length,
+      charCardTotal: allWorkshopChars().length,
       hasSave: this.state.hasSave,
       lastPage: this.state.lastPage,
       stage1: progress(this.state.stage1),
@@ -395,6 +404,43 @@ export class WorkshopGame {
       family: familyId,
       text: TEXT.PC.RULE_CARD_TEXT,
     }));
+  }
+
+  /**
+   * Collect a character card （我的字卡集）: answering a character correctly
+   * in any stage saves its card. Returns true when the card is new.
+   */
+  collectCard(charId) {
+    if (!workshopCharById(charId) || this.state.charCards.includes(charId)) {
+      return false;
+    }
+    this.state.charCards.push(charId);
+    return true;
+  }
+
+  /** Collection progress, for result screens and the share image. */
+  collectionProgress() {
+    return {
+      collected: this.state.charCards.length,
+      total: allWorkshopChars().length,
+    };
+  }
+
+  /**
+   * The whole card collection: every bank character with whether its card
+   * has been collected yet, in bank order.
+   */
+  cardCollection() {
+    const collected = new Set(this.state.charCards);
+    const cards = allWorkshopChars().map((entry) => ({
+      ...entry,
+      collected: collected.has(entry.id),
+    }));
+    return {
+      total: cards.length,
+      collectedCount: this.state.charCards.length,
+      cards,
+    };
   }
 
   wrongBook() {
@@ -593,6 +639,12 @@ export class WorkshopGame {
       finished: false,
       spunChar: null,
       ring: kind === "wheel" ? this.buildWheelRing(familyId) : null,
+      // V1: cards newly collected this session, and the best run of
+      // consecutive first-try correct answers (for the share image).
+      unlockedCards: [],
+      streakRun: 0,
+      bestStreak: 0,
+      lastCard: null,
     };
     if (kind === "wheel") {
       // A wheel level starts on the spin: no question is live until the
@@ -698,6 +750,31 @@ export class WorkshopGame {
    * 1-based option number. A wrong answer keeps the question open for a
    * retry (retry correct scores +5); skipping moves on without points.
    */
+  /**
+   * Bookkeeping for a correct answer (V1): collect the character card and
+   * track the session's best first-try streak. Returns the card outcome
+   * {char, isNew} for the page's card popup.
+   */
+  noteCorrect(session, question, firstTry) {
+    const isNew = this.collectCard(question.char);
+    if (isNew) {
+      session.unlockedCards.push(question.char);
+    }
+    session.lastCard = { char: question.char, isNew };
+    if (firstTry) {
+      session.streakRun += 1;
+      session.bestStreak = Math.max(session.bestStreak, session.streakRun);
+    } else {
+      session.streakRun = 0;
+    }
+    return session.lastCard;
+  }
+
+  /** A miss (wrong, skipped or timed out) breaks the first-try run. */
+  noteMiss(session) {
+    session.streakRun = 0;
+  }
+
   answer(choice) {
     const session = this.session;
     if (!session || session.finished || session.kind === "challenge") {
@@ -738,11 +815,13 @@ export class WorkshopGame {
         session.points += POINTS.retry;
         this.state.currentStreak = 0;
       }
+      this.noteCorrect(session, question, firstTry);
       return this.advanceAfterAnswer(session, question, true);
     }
     // Wrong: the question stays open for a retry; the wrong answer is
     // recorded in the wrong book once.
     this.state.currentStreak = 0;
+    this.noteMiss(session);
     this.addWrongBook(session, question);
     this.save();
     return {
@@ -791,6 +870,9 @@ export class WorkshopGame {
       total: session.questions.length,
       nextQuestion: this.currentQuestionView(),
       finished: false,
+      // V1: the card just collected, for the popup; null when skipped.
+      card: wasCorrect ? session.lastCard : null,
+      collection: this.collectionProgress(),
     };
   }
 
@@ -815,6 +897,7 @@ export class WorkshopGame {
     question.correct = false;
     question.skipped = true;
     this.state.currentStreak = 0;
+    this.noteMiss(session);
     this.addWrongBook(session, question);
     session.index += 1;
     session.spunChar = null;
@@ -830,6 +913,8 @@ export class WorkshopGame {
       total: session.questions.length,
       nextQuestion: this.currentQuestionView(),
       finished: false,
+      card: null,
+      collection: this.collectionProgress(),
     };
   }
 
@@ -856,6 +941,7 @@ export class WorkshopGame {
     question.timedOut = true;
     question.startedAt = null;
     this.state.currentStreak = 0;
+    this.noteMiss(session);
     this.addWrongBook(session, question);
     this.save();
     return {
@@ -919,6 +1005,10 @@ export class WorkshopGame {
           total: session.points,
         },
         score: this.state.totalScore,
+        unlockedCards: [...session.unlockedCards],
+        bestStreak: session.bestStreak,
+        collection: this.collectionProgress(),
+        card: session.lastCard,
       };
     }
     const stars = starsFor(correctCount);
@@ -975,6 +1065,10 @@ export class WorkshopGame {
       stage2Unlocked: this.state.stage2Unlocked,
       stage3Unlocked: this.state.stage3Unlocked,
       nextLevel: this.nextLevelAfter(session),
+      unlockedCards: [...session.unlockedCards],
+      bestStreak: session.bestStreak,
+      collection: this.collectionProgress(),
+      card: session.lastCard,
     };
     return view;
   }
@@ -1103,6 +1197,10 @@ export class WorkshopGame {
       awaitingMeaning: null,
       meaningOptions: null,
       meaningCorrectIndex: -1,
+      unlockedCards: [],
+      streakRun: 0,
+      bestStreak: 0,
+      lastCard: null,
     };
     this.state.hasSave = true;
     this.save();
@@ -1437,6 +1535,7 @@ export class WorkshopGame {
         session.points += POINTS.retry;
         this.state.currentStreak = 0;
       }
+      const card = this.noteCorrect(session, question, firstTry);
       session.awaitingMeaning = null;
       session.meaningOptions = null;
       session.meaningCorrectIndex = -1;
@@ -1455,10 +1554,13 @@ export class WorkshopGame {
         total: session.questions.length,
         nextQuestion: this.challengeQuestionView(),
         finished: false,
+        card,
+        collection: this.collectionProgress(),
       };
     }
     // Wrong meaning: the built character stays built; retry the question.
     this.state.currentStreak = 0;
+    this.noteMiss(session);
     this.addWrongBook(
       {
         familyId: this.familyOfChar(question.char),
@@ -1542,6 +1644,10 @@ export class WorkshopGame {
         total: session.points,
       },
       score: this.state.totalScore,
+      unlockedCards: [...session.unlockedCards],
+      bestStreak: session.bestStreak,
+      collection: this.collectionProgress(),
+      card: session.lastCard,
     };
   }
 
@@ -1609,6 +1715,10 @@ export class WorkshopGame {
       spunChar: null,
       ring: null,
       wrongBookIndex: index,
+      unlockedCards: [],
+      streakRun: 0,
+      bestStreak: 0,
+      lastCard: null,
     };
     return {
       ok: true,
