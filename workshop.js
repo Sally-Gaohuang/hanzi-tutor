@@ -1173,6 +1173,7 @@ export class WorkshopGame {
       example: char.example,
       phonetic: char.phonetic,
       components: [...char.components],
+      radicalComponents: [...char.radicalComponents],
       attempts: 0,
       resolved: false,
       correct: false,
@@ -1212,13 +1213,13 @@ export class WorkshopGame {
     // is a target) plus 2 distractor radicals from other characters.
     const needed = [];
     for (const question of questions) {
-      const radicals = question.components.slice(0, -1);
+      const radicals = question.radicalComponents;
       needed.push(...radicals);
     }
     const used = new Set(needed);
     const allRadicals = [
       ...new Set(
-        allWorkshopChars().flatMap((entry) => entry.components.slice(0, -1)),
+        allWorkshopChars().flatMap((entry) => entry.radicalComponents),
       ),
     ];
     const distractors = shuffle(
@@ -1415,7 +1416,7 @@ export class WorkshopGame {
   /**
    * Submit the dragged build: the radical tiles (in any order) plus one
    * phonetic must match the target character exactly. 骂 needs two 口 tiles;
-   * 刨 needs 刂 + 包 (its phonetic is 包 even though it is taught in the 马
+   * 刨 needs 包 + 刂 (its phonetic is 包 even though it is taught in the 马
    * family). A wrong build only shows the toast and counts as an attempt:
    * the player re-drags, and a later correct answer scores +5.
    */
@@ -1456,9 +1457,8 @@ export class WorkshopGame {
       (i) => session.tray.radicals[i].value,
     );
     const phonetic = session.tray.phonetics[session.buildPhoneticIndex].value;
-    const expectedRadicals = question.components.slice(0, -1);
-    const expectedPhonetic =
-      question.components[question.components.length - 1];
+    const expectedRadicals = question.radicalComponents;
+    const expectedPhonetic = question.phonetic;
     if (
       !isMultisetEqual(radicals, expectedRadicals) ||
       phonetic !== expectedPhonetic

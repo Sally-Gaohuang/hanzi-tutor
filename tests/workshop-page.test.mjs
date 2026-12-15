@@ -464,19 +464,19 @@ test("agent flow: the workshop challenge builds, answers and finishes", async ()
     (tile) => tile.value,
   );
   const wrongRadical = trayRadicals.find(
-    (radical) => !target.components.slice(0, -1).includes(radical),
+    (radical) => !target.radicalComponents.includes(radical),
   );
   const failed = await call("submit_workshop_build", {
     radicals: [wrongRadical],
-    phonetic: target.components.at(-1),
+    phonetic: target.phonetic,
   });
   assert.equal(failed.status, "succeeded");
   assert.equal(failed.result.ok, false);
   assert.equal(failed.result.reason, TEXT.P9.TOAST_DRAG_WRONG);
 
   const built = await call("submit_workshop_build", {
-    radicals: target.components.slice(0, -1),
-    phonetic: target.components.at(-1),
+    radicals: target.radicalComponents,
+    phonetic: target.phonetic,
   });
   assert.equal(built.status, "succeeded");
   assert.equal(built.result.ok, true);
@@ -495,8 +495,8 @@ test("agent flow: the workshop challenge builds, answers and finishes", async ()
     const current = wsState().session.current;
     const entry = workshopCharById(current.char);
     const ok = await call("submit_workshop_build", {
-      radicals: entry.components.slice(0, -1),
-      phonetic: entry.components.at(-1),
+      radicals: entry.radicalComponents,
+      phonetic: entry.phonetic,
     });
     assert.equal(ok.result.ok, true, JSON.stringify(ok.result));
     result = await call("submit_workshop_answer", {
@@ -520,10 +520,10 @@ test("page buttons: the workshop builds by tapping the toolbox, then submits", (
   // The big character is hidden until the build succeeds, and the word line
   // is not shown yet.
   assert.doesNotMatch(viewText(), new RegExp(`组词：${target.example}`));
-  for (const radical of target.components.slice(0, -1)) {
+  for (const radical of target.radicalComponents) {
     clickEnabledViewButton(radical);
   }
-  clickEnabledViewButton(target.components.at(-1));
+  clickEnabledViewButton(target.phonetic);
   clickViewButton("提交答案");
   assert.equal(wsState().session.current.built, true);
   assert.match(viewText(), new RegExp(`组词：${target.example}`));

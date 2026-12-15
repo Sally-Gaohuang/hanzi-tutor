@@ -197,7 +197,7 @@ describe("character card collection", () => {
     while (!game.session.finished) {
       const question = currentQuestion(game);
       const target = workshopCharById(question.char);
-      for (const radical of target.components.slice(0, -1)) {
+      for (const radical of target.radicalComponents) {
         const index = game.session.tray.radicals.findIndex(
           (tile, at) =>
             tile.value === radical &&
@@ -207,7 +207,7 @@ describe("character card collection", () => {
         assert.equal(game.addBuildTile("radical", index).ok, true);
       }
       const phoneticIndex = game.session.tray.phonetics.findIndex(
-        (tile) => tile.value === target.components.at(-1),
+        (tile) => tile.value === target.phonetic,
       );
       assert.equal(game.addBuildTile("phonetic", phoneticIndex).ok, true);
       assert.equal(game.submitBuild().ok, true);

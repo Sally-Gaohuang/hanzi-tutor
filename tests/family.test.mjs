@@ -76,9 +76,10 @@ test("family data: 2 families of 6, all new content, 骂 takes two 口", () => {
     assert.equal(family.members.length, 6);
     assert.equal(family.phonetic, family.id);
     assert.ok(family.label.endsWith("字家族"));
-    // Every member shares the family phonetic as its last component.
+    // Every member includes the family phonetic (not always last: 刨
+    // assembles 包 + 刂, phonetic on the left).
     for (const member of family.members) {
-      assert.equal(member.components.at(-1), family.phonetic, `${member.id} does not end in ${family.phonetic}.`);
+      assert.ok(member.components.includes(family.phonetic), `${member.id} does not include ${family.phonetic}.`);
       assert.ok(member.components.length >= 2, `${member.id} has fewer than 2 components.`);
       assert.ok(member.pinyin && member.meaning_en, `${member.id} has no clue.`);
       // One grapheme each.
@@ -103,6 +104,17 @@ test("family data: 2 families of 6, all new content, 骂 takes two 口", () => {
   }
   // 骂 takes two 口 tiles.
   assert.deepEqual(familyMember("马", "骂").components, ["口", "口", "马"]);
+  // Assembly order is visual (left-to-right / top-to-bottom), audited for
+  // every member: 刨 is the one phonetic-first character (包 left, 刂 right).
+  const expectedOrder = {
+    "炮": ["火", "包"], "跑": ["足", "包"], "抱": ["扌", "包"],
+    "泡": ["氵", "包"], "刨": ["包", "刂"], "袍": ["衤", "包"],
+    "吗": ["口", "马"], "妈": ["女", "马"], "骂": ["口", "口", "马"],
+    "码": ["石", "马"], "蚂": ["虫", "马"], "玛": ["王", "马"],
+  };
+  for (const member of all) {
+    assert.deepEqual(member.components, expectedOrder[member.id], `${member.id} assembly order is wrong.`);
+  }
   assert.deepEqual(familyMemberIds("马"), ["吗", "妈", "骂", "码", "蚂", "玛"]);
   assert.deepEqual(familyMemberIds("包"), ["炮", "跑", "抱", "泡", "刨", "袍"]);
   assert.equal(familyById("水"), null);

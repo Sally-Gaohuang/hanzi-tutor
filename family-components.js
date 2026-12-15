@@ -13,6 +13,9 @@
 // REVIEW FLAGS (do not silently ship these):
 // - 刨 has a second reading bào ("to peel; to scrape"), besides páo ("to plane
 //   wood; to dig"). The family reading here is páo. Sally to confirm the clue.
+// - 刨 = 包 + 刂: the phonetic 包 is on the LEFT and the radical 刂
+//   (立刀旁) on the right — the one member whose assembly order is not
+//   radical-first. Sally spotted this playing on 15 Dec 2026.
 // - 骂 = 口 + 口 + 马: the two 口 tiles are a teaching split (the top is the
 //   combined form 吅). Same duplicate-tile handling as 朋 = 月 + 月.
 // Everything else follows standard radical analysis.
@@ -27,7 +30,7 @@ export const FAMILIES = [
       { id: "跑", pinyin: "pǎo", meaning_en: "to run", components: ["足", "包"] },
       { id: "抱", pinyin: "bào", meaning_en: "to hug; to hold", components: ["扌", "包"] },
       { id: "泡", pinyin: "pào", meaning_en: "bubble; to soak", components: ["氵", "包"] },
-      { id: "刨", pinyin: "páo", meaning_en: "to plane (wood); to dig", components: ["刂", "包"] },
+      { id: "刨", pinyin: "páo", meaning_en: "to plane (wood); to dig", components: ["包", "刂"] },
       { id: "袍", pinyin: "páo", meaning_en: "robe; gown", components: ["衤", "包"] },
     ],
   },

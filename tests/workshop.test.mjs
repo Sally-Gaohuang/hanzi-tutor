@@ -468,7 +468,7 @@ describe("Stage 3 workshop", () => {
     game.state.stage3Unlocked = true;
     game.startChallenge();
     const needed = game.session.questions.flatMap((q) =>
-      q.components.slice(0, -1),
+      q.radicalComponents,
     );
     const trayValues = game.session.tray.radicals.map((tile) => tile.value);
     assert.equal(trayValues.length, needed.length + 2);
@@ -487,7 +487,7 @@ describe("Stage 3 workshop", () => {
     game.state.stage3Unlocked = true;
     game.startChallenge();
     const q = game.session.questions[0];
-    buildTiles(game, q.components.slice(0, -1), q.components.at(-1));
+    buildTiles(game, q.radicalComponents, q.phonetic);
     const built = game.submitBuild();
     assert.equal(built.ok, true);
     assert.equal(built.built, true);
@@ -507,9 +507,9 @@ describe("Stage 3 workshop", () => {
     game.startChallenge();
     const q = game.session.questions[0];
     const wrongRadical = game.session.tray.radicals.find(
-      (tile) => !q.components.slice(0, -1).includes(tile.value),
+      (tile) => !q.radicalComponents.includes(tile.value),
     ).value;
-    buildTiles(game, [wrongRadical], q.components.at(-1));
+    buildTiles(game, [wrongRadical], q.phonetic);
     const failed = game.submitBuild();
     assert.equal(failed.ok, false);
     assert.equal(failed.reason, TEXT.P9.TOAST_DRAG_WRONG);
@@ -520,7 +520,7 @@ describe("Stage 3 workshop", () => {
       (tile) => tile.value === wrongRadical,
     );
     game.removeBuildTile("radical", wrongIndex);
-    buildTiles(game, q.components.slice(0, -1), q.components.at(-1));
+    buildTiles(game, q.radicalComponents, q.phonetic);
     const built = game.submitBuild();
     assert.equal(built.ok, true);
     const meaning =
@@ -543,7 +543,7 @@ describe("Stage 3 workshop", () => {
     assert.equal(built.char, "骂");
   });
 
-  it("刨 builds with 刂 + 包 even though it is taught in the 马 family", () => {
+  it("刨 builds with 包 + 刂 even though it is taught in the 马 family", () => {
     const { game, index } = challengeWithChar("刨");
     moveQuestionToFront(game, index);
     buildTiles(game, ["刂"], "包");
@@ -558,7 +558,7 @@ describe("Stage 3 workshop", () => {
     game.startChallenge();
     const q = game.session.questions[0];
     const tray = game.session.tray;
-    const radicalIndex = tray.radicals.findIndex((tile) => q.components.slice(0, -1).includes(tile.value));
+    const radicalIndex = tray.radicals.findIndex((tile) => q.radicalComponents.includes(tile.value));
     game.addBuildTile("radical", radicalIndex);
     assert.equal(game.session.buildRadicalIndices.length, 1);
     const cleared = game.clearBuild();
@@ -713,6 +713,11 @@ describe("persistence and special cases", () => {
       false,
     );
     assert.deepEqual(workshopCharById("骂").components, ["口", "口", "马"]);
+    // 刨 assembles phonetic-first （包 left, 刂 right); the stage-3 build
+    // still checks radical 刂 + phonetic 包 via radicalComponents.
+    assert.deepEqual(workshopCharById("刨").components, ["包", "刂"]);
+    assert.deepEqual(workshopCharById("刨").radicalComponents, ["刂"]);
+    assert.equal(workshopCharById("刨").phonetic, "包");
     assert.equal(allWorkshopChars().length, 27);
   });
 

@@ -1,8 +1,10 @@
 // 《偏旁密码 · 形声字工坊》 data — copied verbatim from
 // ../pianpang-mima/characters.json (Doubao, 2026-12-02, difficulty-progression
 // final version). Do NOT edit the data by hand: regenerate from the JSON.
-// The module adds only derived lookups: components (radical + phonetic, with
-// 骂 taking two 口 tiles), the per-family learn lists, and the collectible
+// The module adds only derived lookups: components in visual assembly order
+// (radical + phonetic, except 刨 = 包 + 刂 with the radical on the right, and
+// 骂 taking two 口 tiles), radicalComponents (the radical tiles alone, for
+// the order-insensitive stage-3 build), the per-family learn lists, and the collectible
 // radicals each family introduces. DRAFT — Sally has not verified every entry.
 export const WORKSHOP_DATA = {
   "familyList": [
@@ -384,11 +386,20 @@ export const FAMILIES = WORKSHOP_DATA.familyList.map((family) => ({
     example: entry.example,
     note: entry.note,
     phonetic: entry.phonetic,
-    // Components in assembly order: the radical (twice for 骂, whose radical
-    // is two 口) plus the phonetic. 刨 keeps phonetic 包 even in the 马 family.
-    components: entry.radical === "口（两个口）"
-      ? ["口", "口", entry.phonetic]
-      : [entry.radical, entry.phonetic],
+    // Components in visual assembly order (left-to-right / top-to-bottom):
+    // the radical (twice for 骂, whose radical is two 口 on top) plus the
+    // phonetic — except 刨, whose radical 刂 sits on the RIGHT of phonetic
+    // 包, so it assembles 包 + 刂. 刨 keeps phonetic 包 even in the 马 family.
+    components: entry.char === "刨"
+      ? [entry.phonetic, entry.radical]
+      : entry.radical === "口（两个口）"
+        ? ["口", "口", entry.phonetic]
+        : [entry.radical, entry.phonetic],
+    // The radical tiles alone (stage 3 checks radical multiset + phonetic,
+    // order-insensitively, so it must not slice `components`).
+    radicalComponents: entry.radical === "口（两个口）"
+      ? ["口", "口"]
+      : [entry.radical],
   })),
 }));
 

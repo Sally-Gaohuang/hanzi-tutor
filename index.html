@@ -66,13 +66,13 @@
     <section id="race" aria-label="Radical race game" hidden>
       <h2>拼字竞速 Radical Race</h2>
       <p><button id="race-sound-toggle" type="button" aria-pressed="true">🔊 声音：开</button></p>
-      <p>Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
-      <p><strong>Draft decompositions:</strong> the component splits in this game are a draft. Sally has not verified every entry yet.</p>
+      <p class="race-intro">Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
+      <p class="race-note"><strong>Draft decompositions:</strong> the component splits in this game are a draft. Sally has not verified every entry yet.</p>
       <p id="race-status">No race yet. Start one below, or ask the tutor to start a race.</p>
       <p id="race-clue"></p>
       <p id="race-timer"></p>
       <div id="race-tray" class="tray" role="group" aria-label="Component tiles"></div>
-      <p>Your assembly: <span id="race-selected"></span></p>
+      <p id="race-assembly" class="race-assembly" hidden>Your assembly: <span id="race-selected"></span></p>
       <div id="race-reveal" class="card" hidden>
         <div id="race-reveal-char" class="big-char"></div>
         <p><span id="race-reveal-pinyin"></span></p>
@@ -82,20 +82,20 @@
       </div>
       <p id="race-end" hidden></p>
       <div id="race-share" hidden>
-        <button id="race-share-image" class="workshop-share-btn" type="button">生成分享图</button>
+        <button id="race-share-image" class="workshop-btn-primary workshop-share-btn" type="button">生成分享图</button>
         <div id="race-share-preview" hidden></div>
-        <p><label for="race-share-text">Share your result:</label></p>
+        <p class="race-share-label"><label for="race-share-text">Share your result:</label></p>
         <textarea id="race-share-text" rows="3" readonly></textarea>
         <button id="race-copy" type="button">Copy share text</button>
         <p id="race-copy-status"></p>
       </div>
       <button id="race-start" type="button">开始拼字竞速</button>
-      <p><strong>家族模式 Family mode:</strong> one game, one 形声字 family — five of its six characters. <strong>Draft:</strong> the 12 new characters below are not in the 31-character bank, and Sally has not verified them yet.</p>
-      <p>
+      <p class="race-note"><strong>家族模式 Family mode:</strong> one game, one 形声字 family — five of its six characters. <strong>Draft:</strong> the 12 new characters below are not in the 31-character bank, and Sally has not verified them yet.</p>
+      <p class="race-family-actions">
         <button id="race-family-包" class="race-family-btn" type="button">包字家族</button>
         <button id="race-family-马" class="race-family-btn" type="button">马字家族</button>
       </p>
-      <p>想系统学汉字？看看 <a href="https://www.possiblehanzi.com">Possible Hanzi</a> →</p>
+      <p class="race-more-link">想系统学汉字？看看 <a href="https://www.possiblehanzi.com">Possible Hanzi</a> →</p>
     </section>
 
     <section id="learn" aria-label="Character card" hidden>

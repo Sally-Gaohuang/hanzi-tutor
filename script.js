@@ -304,6 +304,7 @@ function renderRace() {
   const timer = document.getElementById("race-timer");
   const tray = document.getElementById("race-tray");
   const selected = document.getElementById("race-selected");
+  const assembly = document.getElementById("race-assembly");
   const reveal = document.getElementById("race-reveal");
   const end = document.getElementById("race-end");
   const share = document.getElementById("race-share");
@@ -325,6 +326,7 @@ function renderRace() {
     clue.textContent = "";
     timer.textContent = "";
     selected.textContent = "";
+    assembly.hidden = true;
     reveal.hidden = true;
     end.hidden = true;
     share.hidden = true;
@@ -341,6 +343,7 @@ function renderRace() {
     clue.textContent = "";
     timer.textContent = "";
     selected.textContent = "";
+    assembly.hidden = true;
     reveal.hidden = true;
     end.hidden = false;
     end.textContent =
@@ -366,6 +369,7 @@ function renderRace() {
   selected.textContent = raceSelected
     .map((index) => current.tray[index])
     .join(" + ");
+  assembly.hidden = raceSelected.length === 0;
   current.tray.forEach((tile, index) => {
     const button = element("button", tile, "race-tile");
     button.type = "button";
@@ -1855,7 +1859,7 @@ function renderWorkshopWheelCard(view, question, level) {
   card.append(
     element(
       "p",
-      `${row ? row.radical : ""} + ${question.family} = ${question.char}`,
+      `${row ? row.components.join(" + ") : ""} = ${question.char}`,
       "workshop-formed-equation",
     ),
   );
@@ -1906,7 +1910,7 @@ function renderWorkshopWheelRecap(view, formed) {
   card.append(
     element(
       "p",
-      `${formed.radical} + ${formed.family} = ${formed.char}`,
+      `${formed.components.join(" + ")} = ${formed.char}`,
       "workshop-formed-equation",
     ),
   );
@@ -2628,6 +2632,7 @@ export function submitWorkshopAnswer(answer) {
         pinyin: question.pinyin,
         family: session.familyId,
         radical: row.radical,
+        components: row.components,
         radicalMeaning: row.radicalMeaning,
         example: row.example,
       };
