@@ -1,56 +1,86 @@
-# Hanzi Tutor
+# Hanzi Tutor — 偏旁密码 · 形声字工坊
 
-A single public page that teaches 31 Chinese characters (pinyin, meaning, example
-words) and runs a 5-question quiz — with an agent network visitors can chat with.
-Built for the Devpost Open Agentic Web Challenge, MVP Profile 0.3 (Cognizant AI Lab).
+A free browser game that teaches the password inside Chinese characters:
+most characters are phono-semantic compounds （形声字） — the radical （形旁）
+hints at the meaning, the phonetic component （声旁） hints at the sound.
+泡 = 氵（water) + 包 (bāo). Crack the system, and unknown characters stop
+being walls.
 
-## Run it
+Built for the Devpost **Open Agentic Web Challenge** (Cognizant AI Lab,
+Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.3).
+No login, no server, no build step — static files, progress saved in the
+browser. Live: https://sally-gaohuang.github.io/hanzi-tutor/
+
+## Play
+
+The homepage has three buttons:
+
+- **开始闯关 (Start the quest)** — 偏旁密码 · 形声字工坊： three stages
+  (① 偏旁档案馆 Radical Archive → ② 声旁转盘 Sound Wheel → ③ 造字工坊
+  Character Workshop), five sound families （包、青、尧、巴、马）, 27
+  characters, 15 radicals, easy → normal → hard. Correct answers pop up a
+  collectible character card and file it into your collection. Streaks,
+  badges, stars, a wrong-answer book, and a share-image generator on the
+  results screen.
+- **拼字竞速 (Radical Race)** — build 5 characters from their parts in
+  30 seconds, including 包 / 马 family challenges.
+- **我的字卡集 (My Card Collection)** — browse unlocked character cards,
+  progress out of 27.
+
+Behind the game is an AI tutor agent: ask it to teach a character, quiz
+you, or start a game, and it drives the page through schema-validated site
+actions. Ask for an idiom and — after you approve on a consent card — it
+calls a second agentic website, the Idiom Library
+(https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/), and brings
+the answer back. Teaching content comes from a small character bank checked
+by hand by a working Chinese tutor, so the agent cannot invent pinyin.
+
+## Run it locally
+
+Any static file server works:
 
 ```sh
-# From the challenge folder:
-node ../spec-repo/skills/agentify-website/scripts/serve_site.mjs . --port 8080
-# Then open http://localhost:8080/
+python3 -m http.server 8080
+# open http://localhost:8080/
 ```
 
-The Idiom Library peer site must run at the same time, on port 8081:
+The Idiom Library peer site lives in `idiom-library/` in the deployed
+bundle; serve it alongside if you want the peer call to resolve locally.
+
+## Agentic Web artifacts
+
+- `agent-manifest.json` — public index: network, front agent, definition
+  file, allowed peers, peer policy, router metadata.
+- `hanzi_laoshi.network.json` — resolved data-only network definition
+  (Neuro SAN HOCON data model). Source of truth: `hanzi_laoshi.hocon`.
+  Agents: `hanzi_laoshi` (front), `character_explainer`, `quiz_master`.
+- `runtime/` — the spec's reference nsDeploy browser runtime, unchanged.
+- `site-actions.js` — 14 schema-validated actions the agent can call on
+  the page (`show_character`, `start_quiz`, `submit_answer`, `show_score`,
+  `start_race`, `start_workshop_level`, `spin_wheel`,
+  `submit_workshop_build`, …).
+- `links.json` — peer binding: `idiom_library` on the second site.
+  `allowed_peers` is a closed list; contact requires visitor consent.
+- `bridge/` — shares public page facts (`get_tutor_state`) with other sites.
+
+## Keys (BYOK only)
+
+The game needs no key. The AI tutor uses bring-your-own-key inference:
+a visitor enters their own provider key in the chat settings (default
+router: hosted Otari, `https://api.otari.ai/api/v1`). The key stays in the
+visitor's browser, is sent only to the router, and never reaches the peer
+site. No key ships with the site; there is no publisher-funded proxy.
+
+## Tests
 
 ```sh
-node ../spec-repo/skills/agentify-website/scripts/serve_site.mjs ../idiom-library-site --port 8081
+node --test "tests/*.test.mjs"   # 100 tests, no LLM calls
 ```
 
-## Files
+## Notes
 
-- `index.html`, `styles.css` — the page.
-- `bank.js` — the 31-character bank, copied verbatim from `../character-bank-draft.json`.
-  **DRAFT ONLY: Sally has not verified every entry yet.** The page says so.
-- `script.js` — the page module (`App.page`): character card, picker, quiz.
-- `site-actions.js` — the agent's tools: `get_tutor_state` (read), `show_character`
-  (read), `start_quiz` (write), `submit_answer` (write), `show_score` (read).
-- `site.js` — mounts the assistant; no irreversible action, so no confirmation dialog.
-- `hanzi_laoshi.hocon` — the network source of truth; build with:
-  `node ../spec-repo/skills/agentify-website/scripts/build_network.mjs hanzi_laoshi.hocon --manifest agent-manifest.json`
-- `hanzi_laoshi.network.json`, `agent-manifest.json`, `agent-mcp.json`, `.well-known/`
-  — built by that script. Do not edit by hand.
-- `bridge/` — shares `get_tutor_state` with every site (public page facts only).
-- `runtime/` — the skill's browser runtime, copied unchanged.
-- `tests/` — `node --test tests/*.test.mjs` (13 tests, no LLM calls).
-- `links.json` — the partner link: `idiom_library` at `https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/idiom_library`.
-
-## Network
-
-- `hanzi_laoshi` (front agent) — answers, delegates, and asks the Idiom Library.
-- `character_explainer` — explains one character from the bank.
-- `quiz_master` — starts the quiz, marks answers, reports the score.
-- Partner: `idiom_library` (Idiom Library, `https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/idiom_library`).
-
-## Keys
-
-BYOK only. A visitor types their own provider key in the chat settings; it stays in
-their browser. The default router is hosted Otari (`https://api.otari.ai/api/v1`).
-No key is shipped with the site, and the site asks for no passwords or payment details.
-
-## Before hosting
-
-- The peer URLs are the public GitHub Pages URLs (`https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/idiom_library` in `hanzi_laoshi.hocon` `tools` and `link_labels`, in `links.json`, in `agent-manifest.json` as `allowed_peers` `https://sally-gaohuang.github.io`, and the `https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/` page link in `index.html` and `script.js` `IDIOM_LIBRARY_URL`). Rebuild and re-check after any URL change.
-- Set the public network URL in `agent-manifest.json` (`agent_mcp.url` is not used for
-  a static bundle; the network URL is the site URL plus `/hanzi_laoshi`).
+- The 27-character game bank was hand-checked by the author (a Chinese
+  tutor in Singapore). The separate 31-character card bank and 41-idiom
+  list on the main page are labelled draft on the site.
+- Progress (scores, streaks, card collection) is stored in `localStorage`
+  under the `pzmm_` prefix. Nothing leaves the browser.
