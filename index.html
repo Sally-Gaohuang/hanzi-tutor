@@ -30,6 +30,7 @@
       <p class="home-toggles">
         <button id="home-help-toggle" type="button" aria-expanded="false" aria-controls="home-help">怎么玩</button>
         <button id="home-menu-toggle" type="button" aria-expanded="false" aria-controls="home-menu">更多功能</button>
+        <button id="home-sound-toggle" type="button" aria-pressed="true">🔊 声音：开</button>
       </p>
       <div id="home-help" class="home-panel" hidden>
         <h2>怎么玩</h2>
@@ -55,6 +56,7 @@
         <button id="workshop-nav-gallery" type="button">📖 偏旁图鉴</button>
         <button id="workshop-nav-wrongbook" type="button">❌ 错题本</button>
         <button id="workshop-nav-rulecards" type="button">🗂 规律总结卡</button>
+        <button id="workshop-nav-sound" type="button" aria-pressed="true">🔊 声音：开</button>
       </p>
       <div id="workshop-view"></div>
       <p id="workshop-toast" role="status"></p>
@@ -63,6 +65,7 @@
 
     <section id="race" aria-label="Radical race game" hidden>
       <h2>拼字竞速 Radical Race</h2>
+      <p><button id="race-sound-toggle" type="button" aria-pressed="true">🔊 声音：开</button></p>
       <p>Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
       <p><strong>Draft decompositions:</strong> the component splits in this game are a draft. Sally has not verified every entry yet.</p>
       <p id="race-status">No race yet. Start one below, or ask the tutor to start a race.</p>
@@ -79,6 +82,8 @@
       </div>
       <p id="race-end" hidden></p>
       <div id="race-share" hidden>
+        <button id="race-share-image" class="workshop-share-btn" type="button">生成分享图</button>
+        <div id="race-share-preview" hidden></div>
         <p><label for="race-share-text">Share your result:</label></p>
         <textarea id="race-share-text" rows="3" readonly></textarea>
         <button id="race-copy" type="button">Copy share text</button>

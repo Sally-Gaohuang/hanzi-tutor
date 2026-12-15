@@ -1372,6 +1372,7 @@ body > dialog button {
 }
 .home-toggles {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
   margin: 4px 0 12px;
@@ -1678,4 +1679,54 @@ body > dialog button {
 }
 .workshop-question-top {
   font-size: 15px;
+}
+
+/* Sound: tap-to-listen speaker buttons and the global toggle. */
+.listen-btn {
+  min-height: 40px;
+  margin: 6px auto 2px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.listen-btn:active {
+  background: #e6f2ef;
+}
+.char-card-tile .listen-btn {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+#race-sound-toggle {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #14665a;
+  background: #ffffff;
+  color: #14665a;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Race finish: share-image button and inline preview. */
+#race-share-preview {
+  text-align: center;
+  margin: 10px 0;
+}
+.race-share-download {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  min-height: 52px;
+  margin: 10px auto 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2px;
 }

@@ -216,7 +216,13 @@ SHARE_SAVE_HINT: "长按图片可以保存，发给老师和家长",
 SHARE_DOWNLOAD: "下载图片",
 SHARE_CLOSE: "关闭",
 SHARE_FAILED: "这个浏览器生成不了图片，可以直接截图分享。",
-CHALLENGE_CARD_TOAST: "新字卡收入字卡集！"
+CHALLENGE_CARD_TOAST: "新字卡收入字卡集！",
+// Sound (2026-12-15, Sally approved): feedback tones + tap-to-listen
+// reading + one global toggle. No background music until after submission.
+SOUND_ON: "🔊 声音：开",
+SOUND_OFF: "🔇 声音：关",
+BTN_LISTEN: "🔊 听一听",
+LISTEN_LABEL: "听这个字的读音"
 }
 };
 

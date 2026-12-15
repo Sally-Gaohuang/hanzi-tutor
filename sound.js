@@ -1,0 +1,257 @@
+// Sound for 《偏旁密码 · 形声字工坊》: gentle answer-feedback tones
+// synthesized with the Web Audio API (no audio files, nothing to download,
+// no copyright issues) and tap-to-listen character reading through the
+// browser's speechSynthesis. No background music — that stays out until
+// after the Devpost submission.
+//
+// Everything here is defensive: no AudioContext, no speechSynthesis, no
+// Chinese voice, muted, private-mode storage — every path fails silently
+// and returns false instead of throwing. Sounds only ever play from a user
+// gesture (an answer tap, a speaker-button tap), which is what browser
+// autoplay policies require.
+//
+// Dependencies are injectable so the logic is testable headless; the
+// exported `sound` singleton resolves browser globals lazily at call time,
+// so importing this module touches nothing.
+
+export const SOUND_STORAGE_KEY = "pzmm_soundEnabled";
+export const SOUND_EVENTS = ["correct", "streak", "wrong", "fanfare"];
+
+// Note recipes: [frequency Hz, start offset s, decay s, peak gain].
+// Warm and quiet on purpose — a learning product for children, not an
+// arcade cabinet. The ding is a sine fundamental with soft harmonics
+// (added in scheduleDing); the wrong tone is one low, gentle note.
+const RECIPES = {
+  // 答对 / 解锁字卡：清脆温润的一声“叮”。
+  correct: [[880, 0, 0.5, 0.2]],
+  // 连击：稍微上扬的短叮咚。
+  streak: [
+    [880, 0, 0.45, 0.2],
+    [1174.66, 0.13, 0.55, 0.22],
+  ],
+  // 答错：低沉轻轻一声，不刺耳、不吓人。
+  wrong: [[196, 0, 0.35, 0.14]],
+  // 三星 / 解锁新家族：一小段上扬的五声音阶，2 秒内结束。
+  fanfare: [
+    [523.25, 0, 0.5, 0.18],
+    [659.25, 0.16, 0.5, 0.19],
+    [783.99, 0.32, 0.5, 0.2],
+    [1046.5, 0.48, 0.9, 0.22],
+  ],
+};
+
+function safeLocalStorage() {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function defaultCreateAudioContext() {
+  const Ctor =
+    typeof globalThis !== "undefined"
+      ? globalThis.AudioContext || globalThis.webkitAudioContext
+      : undefined;
+  return typeof Ctor === "function" ? new Ctor() : null;
+}
+
+export function createSoundPlayer(deps = {}) {
+  const storage =
+    deps.storage !== undefined ? deps.storage : safeLocalStorage();
+  const createAudioContext =
+    deps.createAudioContext || defaultCreateAudioContext;
+  let context = null;
+
+  let enabled = true;
+  try {
+    const saved = storage ? storage.getItem(SOUND_STORAGE_KEY) : null;
+    if (saved === "0") {
+      enabled = false;
+    }
+  } catch {
+    // Storage unreadable (private mode etc.): stay with the default, on.
+  }
+
+  function speech() {
+    return deps.speechSynthesis !== undefined
+      ? deps.speechSynthesis
+      : typeof globalThis !== "undefined"
+        ? globalThis.speechSynthesis
+        : undefined;
+  }
+
+  function stopSpeaking() {
+    try {
+      const synth = speech();
+      if (synth && typeof synth.cancel === "function") {
+        synth.cancel();
+      }
+    } catch {
+      // Nothing to stop; silence is fine.
+    }
+  }
+
+  function setEnabled(value) {
+    enabled = Boolean(value);
+    try {
+      if (storage) {
+        storage.setItem(SOUND_STORAGE_KEY, enabled ? "1" : "0");
+      }
+    } catch {
+      // The choice still applies for this visit even if it cannot persist.
+    }
+    if (!enabled) {
+      stopSpeaking();
+    }
+    return enabled;
+  }
+
+  function ensureContext() {
+    if (!context) {
+      context = createAudioContext();
+    }
+    if (context && context.state === "suspended" && context.resume) {
+      // Called from a tap handler, so the resume is allowed to succeed.
+      const resumed = context.resume();
+      if (resumed && typeof resumed.catch === "function") {
+        resumed.catch(() => {});
+      }
+    }
+    return context;
+  }
+
+  // One bell-like note: sine fundamental plus two soft harmonics, fast
+  // attack (no click), exponential decay.
+  function scheduleDing(ctx, frequency, startAt, decay, peak) {
+    const harmonics = [
+      [1, 1],
+      [2, 0.35],
+      [3, 0.12],
+    ];
+    for (const [multiple, share] of harmonics) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(frequency * multiple, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(peak * share, 0.0002),
+        startAt + 0.008,
+      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + decay);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + decay + 0.05);
+    }
+  }
+
+  // The wrong-answer tone: one low note gliding gently down, no harmonics
+  // above a whisper, so it reads as "try again", never as a buzzer.
+  function scheduleWrong(ctx, frequency, startAt, decay, peak) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(frequency, startAt);
+    osc.frequency.exponentialRampToValueAtTime(
+      frequency * 0.94,
+      startAt + decay,
+    );
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + decay);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + decay + 0.05);
+  }
+
+  function play(event) {
+    if (!enabled || !RECIPES[event]) {
+      return false;
+    }
+    try {
+      const ctx = ensureContext();
+      if (!ctx) {
+        return false;
+      }
+      const now = ctx.currentTime;
+      for (const [frequency, offset, decay, peak] of RECIPES[event]) {
+        if (event === "wrong") {
+          scheduleWrong(ctx, frequency, now + offset, decay, peak);
+        } else {
+          scheduleDing(ctx, frequency, now + offset, decay, peak);
+        }
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // 点读朗读： user-triggered only. Reads the given text (character +
+  // example word) in Mandarin, slightly slow and clear. Fails silently
+  // when muted, unsupported, or the device has no Chinese voice.
+  function speak(text) {
+    if (!enabled || !text) {
+      return false;
+    }
+    try {
+      const synth = speech();
+      if (!synth || typeof synth.speak !== "function") {
+        return false;
+      }
+      const createUtterance =
+        deps.createUtterance ||
+        ((value) => new globalThis.SpeechSynthesisUtterance(value));
+      if (
+        !deps.createUtterance &&
+        typeof globalThis.SpeechSynthesisUtterance !== "function"
+      ) {
+        return false;
+      }
+      const voices =
+        typeof synth.getVoices === "function" ? synth.getVoices() : [];
+      const chinese = (voices || []).filter(
+        (voice) =>
+          voice && voice.lang && voice.lang.toLowerCase().startsWith("zh"),
+      );
+      if (voices && voices.length > 0 && chinese.length === 0) {
+        // Voices are loaded and none speaks Chinese: stay silent rather
+        // than read 汉字 with an English voice. (An empty list just means
+        // voices have not loaded yet; lang below lets the browser choose.)
+        return false;
+      }
+      const voice =
+        chinese.find((item) => item.lang.toLowerCase() === "zh-cn") ||
+        chinese[0] ||
+        null;
+      stopSpeaking();
+      const utterance = createUtterance(text);
+      utterance.lang = "zh-CN";
+      utterance.rate = 0.85;
+      utterance.pitch = 1;
+      if (voice) {
+        utterance.voice = voice;
+      }
+      synth.speak(utterance);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return {
+    isEnabled: () => enabled,
+    setEnabled,
+    toggle: () => setEnabled(!enabled),
+    play,
+    speak,
+    stopSpeaking,
+  };
+}
+
+// The page's player. Browser globals are resolved lazily inside, so this
+// is safe to import anywhere, including headless tests.
+export const sound = createSoundPlayer();

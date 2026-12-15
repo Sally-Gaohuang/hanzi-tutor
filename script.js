@@ -9,6 +9,7 @@ import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js";
 import { familyIds } from "./family-components.js";
 import { WorkshopGame } from "./workshop.js";
 import TEXT from "./workshop-text.js";
+import { sound } from "./sound.js";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -310,6 +311,14 @@ function renderRace() {
   const nextButton = document.getElementById("race-next");
   const view = raceGame.publicRace();
   tray.replaceChildren();
+  if (!view.finished) {
+    // A fresh or running race never shows the last race's share image.
+    const preview = document.getElementById("race-share-preview");
+    if (preview) {
+      preview.hidden = true;
+      preview.replaceChildren();
+    }
+  }
   if (!view.active) {
     status.textContent =
       "No race yet. Start one below, or ask the tutor to start a race.";
@@ -600,11 +609,24 @@ export function startFamilyRace(familyId) {
   return { ...result, version };
 }
 
+// Race feedback tones: ding per correct build, soft low tone per miss,
+// fanfare for a perfect 5/5 finish.
+function playRaceSound(result) {
+  if (result.finished && result.correctCount === result.total) {
+    sound.play("fanfare");
+  } else if (result.correct) {
+    sound.play("correct");
+  } else {
+    sound.play("wrong");
+  }
+}
+
 export function submitRaceAssembly(components) {
   const result = raceGame.submit(components);
   if (!result.ok) {
     return result;
   }
+  playRaceSound(result);
   stopRaceTimer();
   raceReveal = result;
   raceSelected = [];
@@ -632,6 +654,7 @@ export function expireRaceRound() {
   if (!result.ok) {
     return result;
   }
+  playRaceSound(result);
   stopRaceTimer();
   raceReveal = result;
   raceSelected = [];
@@ -672,6 +695,84 @@ export function raceShareText() {
 let workshopGame = new WorkshopGame({
   storage: typeof localStorage !== "undefined" ? localStorage : null,
 });
+
+// Sound (2026-12-15): gentle synthesized feedback tones + tap-to-listen
+// reading, one global toggle. The toggle lives on the homepage, in the
+// workshop nav and in the race section so a teacher can silence the
+// classroom fast; all three buttons always show the same state.
+const SOUND_TOGGLE_IDS = [
+  "home-sound-toggle",
+  "workshop-nav-sound",
+  "race-sound-toggle",
+];
+
+function syncSoundToggles() {
+  const label = sound.isEnabled() ? TEXT.V1.SOUND_ON : TEXT.V1.SOUND_OFF;
+  for (const id of SOUND_TOGGLE_IDS) {
+    const button = document.getElementById(id);
+    if (button) {
+      button.textContent = label;
+      button.setAttribute("aria-pressed", String(sound.isEnabled()));
+    }
+  }
+}
+
+// A small speaker button that reads the character and its example word
+// aloud （点读）: "泡，水泡". User-triggered only; silent when muted or the
+// device has no Chinese voice.
+function listenButton(char, example) {
+  const button = element("button", TEXT.V1.BTN_LISTEN, "listen-btn");
+  button.type = "button";
+  button.setAttribute("aria-label", `${TEXT.V1.LISTEN_LABEL}：${char}`);
+  button.addEventListener("click", () => {
+    sound.speak(example ? `${char}，${example}` : char);
+  });
+  return button;
+}
+
+// Which big unlocks already existed before an answer, so a finish can
+// tell a NEW family/stage/badge unlock (fanfare) from a replay.
+function snapshotUnlocks() {
+  const state = workshopGame.state;
+  return {
+    stage2: state.stage2Unlocked === true,
+    stage3: state.stage3Unlocked === true,
+    badge: state.badgeCraftMaster === true,
+  };
+}
+
+// Level/challenge finish feedback: a short rising fanfare for 3 stars or
+// a new unlock, otherwise the plain correct ding when the level passed,
+// the soft low tone when it did not. The stage-3 challenge has no stars,
+// so its bands mirror them (8+/10 fanfare, 5+/10 ding); a wrong-book
+// re-challenge dings when the character was answered correctly and stays
+// silent when it was skipped.
+function playFinishSound(result, before) {
+  const newlyUnlocked =
+    result.badgeEarned === true ||
+    Boolean(result.ruleCardEarned) ||
+    (before && !before.stage2 && result.stage2Unlocked === true) ||
+    (before && !before.stage3 && result.stage3Unlocked === true);
+  if (result.stars === 3 || newlyUnlocked) {
+    sound.play("fanfare");
+  } else if (result.stage === 3) {
+    if (result.correctCount >= 8) {
+      sound.play("fanfare");
+    } else if (result.correctCount >= 5) {
+      sound.play("correct");
+    } else {
+      sound.play("wrong");
+    }
+  } else if (result.kind === "wrongbook") {
+    if (result.correctCount >= 1) {
+      sound.play("correct");
+    }
+  } else if (result.passed) {
+    sound.play("correct");
+  } else {
+    sound.play("wrong");
+  }
+}
 let workshopPage = { id: "P0" };
 let workshopTimer = null;
 let workshopTimerEl = null;
@@ -793,6 +894,7 @@ function characterCardNode(card, collection) {
   );
   node.append(element("div", entry.char, "char-card-glyph"));
   node.append(element("p", entry.pinyin, "char-card-pinyin"));
+  node.append(listenButton(entry.char, entry.example));
   node.append(
     element(
       "p",
@@ -1013,6 +1115,7 @@ function startWorkshopQuestionTimer() {
       stopWorkshopTimer();
       const result = workshopGame.expireQuestion();
       if (result.ok) {
+        sound.play("wrong");
         openWorkshopModal({
           title: TEXT.P4.TIMEOUT_MODAL_TITLE,
           body: TEXT.P4.TIMEOUT_BODY,
@@ -1040,8 +1143,10 @@ function startWorkshopChallengeTimer() {
     if (left !== null && left <= 0) {
       stopWorkshopTimer();
       closeWorkshopModal();
+      const before = snapshotUnlocks();
       const result = workshopGame.expireChallenge();
       if (result.ok) {
+        playFinishSound(result, before);
         workshopFinish = result;
         showWorkshop("P10");
       }
@@ -2168,6 +2273,7 @@ function renderWorkshopPD(view) {
       tile.append(element("div", card.char, "char-card-tile-glyph"));
       tile.append(element("div", card.pinyin, "char-card-tile-pinyin"));
       tile.append(element("div", card.example, "char-card-tile-example"));
+      tile.append(listenButton(card.char, card.example));
     } else {
       tile.append(
         element("div", TEXT.V1.COLLECTION_LOCKED, "char-card-tile-glyph"),
@@ -2348,6 +2454,21 @@ function drawShareImage(data) {
   return canvas.toDataURL("image/png");
 }
 
+function downloadShareImage(url) {
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", "pianpang-mima-share.png");
+  if (document.body && typeof document.body.append === "function") {
+    document.body.append(link);
+  }
+  if (typeof link.click === "function") {
+    link.click();
+  }
+  if (typeof link.remove === "function") {
+    link.remove();
+  }
+}
+
 function showShareImage(result) {
   const url = drawShareImage(shareImageData(result));
   if (!url) {
@@ -2369,24 +2490,67 @@ function showShareImage(result) {
       {
         label: TEXT.V1.SHARE_DOWNLOAD,
         primary: true,
-        onClick: () => {
-          const link = document.createElement("a");
-          link.setAttribute("href", url);
-          link.setAttribute("download", "pianpang-mima-share.png");
-          if (document.body && typeof document.body.append === "function") {
-            document.body.append(link);
-          }
-          if (typeof link.click === "function") {
-            link.click();
-          }
-          if (typeof link.remove === "function") {
-            link.remove();
-          }
-        },
+        onClick: () => downloadShareImage(url),
       },
       { label: TEXT.V1.SHARE_CLOSE, onClick: () => {} },
     ],
   });
+}
+
+// The race finish screen gets the same 生成分享图 button as the workshop
+// result screens. The race does not collect character cards, so the image
+// shows the characters built correctly this race as the unlocked tiles
+// and the workshop collection progress as it stands.
+export function raceShareImageData() {
+  const view = raceGame.publicRace();
+  if (!view.active || !view.finished) {
+    return null;
+  }
+  let bestStreak = 0;
+  let run = 0;
+  for (const answer of view.results) {
+    run = answer.correct ? run + 1 : 0;
+    bestStreak = Math.max(bestStreak, run);
+  }
+  return shareImageData({
+    unlockedCards: view.results
+      .filter((answer) => answer.correct)
+      .map((answer) => answer.char),
+    bestStreak,
+    scoreBreakdown: { total: view.score },
+    correctCount: view.correct,
+    total: view.total,
+    stars: null,
+  });
+}
+
+function showRaceShareImage() {
+  const preview = document.getElementById("race-share-preview");
+  if (!preview) {
+    return;
+  }
+  const data = raceShareImageData();
+  const url = data ? drawShareImage(data) : null;
+  preview.replaceChildren();
+  preview.hidden = false;
+  if (!url) {
+    preview.append(element("p", TEXT.V1.SHARE_FAILED, "workshop-muted"));
+    return;
+  }
+  const img = document.createElement("img");
+  img.setAttribute("src", url);
+  img.setAttribute("alt", TEXT.V1.BTN_SHARE_IMAGE);
+  img.className = "workshop-share-preview";
+  preview.append(img);
+  preview.append(element("p", TEXT.V1.SHARE_SAVE_HINT, "workshop-muted"));
+  const download = element(
+    "button",
+    TEXT.V1.SHARE_DOWNLOAD,
+    "workshop-btn-primary race-share-download",
+  );
+  download.type = "button";
+  download.addEventListener("click", () => downloadShareImage(url));
+  preview.append(download);
 }
 
 function showWorkshopResultModals(result) {
@@ -2450,6 +2614,7 @@ export function submitWorkshopAnswer(answer) {
   }
   stopWorkshopTimer();
   const question = session ? session.questions[session.index] : null;
+  const before = snapshotUnlocks();
   const result = workshopGame.answer(answer);
   if (!result.ok) {
     showWorkshopToast(result.reason);
@@ -2470,12 +2635,14 @@ export function submitWorkshopAnswer(answer) {
   }
   version++;
   if (result.finished) {
+    playFinishSound(result, before);
     workshopFinish = result;
     showWorkshop("P5");
     showWorkshopResultModals(result);
     return { ...result, version };
   }
   if (result.correct) {
+    sound.play(result.streakAwarded ? "streak" : "correct");
     if (result.streakAwarded) {
       showWorkshopToast(TEXT.P4.STREAK_3_TOAST);
     }
@@ -2502,6 +2669,7 @@ export function submitWorkshopAnswer(answer) {
       ],
     });
   } else {
+    sound.play("wrong");
     openWorkshopModal({
       title: TEXT.P4.WRONG_MODAL_TITLE,
       body: question
@@ -2531,12 +2699,14 @@ export function submitWorkshopAnswer(answer) {
 
 export function skipWorkshopQuestion() {
   stopWorkshopTimer();
+  const before = snapshotUnlocks();
   const result = workshopGame.skipQuestion();
   if (!result.ok) {
     return result;
   }
   version++;
   if (result.finished) {
+    playFinishSound(result, before);
     workshopFinish = result;
     showWorkshop("P5");
     showWorkshopResultModals(result);
@@ -2632,6 +2802,7 @@ export function submitWorkshopBuild(radicals, phonetic) {
 }
 
 export function submitWorkshopBuildAnswer(answer) {
+  const before = snapshotUnlocks();
   const result = workshopGame.answerChallengeMeaning(answer);
   if (!result.ok) {
     showWorkshopToast(result.reason);
@@ -2639,11 +2810,13 @@ export function submitWorkshopBuildAnswer(answer) {
   }
   version++;
   if (result.finished) {
+    playFinishSound(result, before);
     workshopFinish = result;
     showWorkshop("P10");
     return { ...result, version };
   }
   if (result.correct) {
+    sound.play("correct");
     // The 60-second clock keeps running, so no card popup here: a new card
     // is announced in the toast and waits in 我的字卡集.
     const cardNote =
@@ -2652,6 +2825,7 @@ export function submitWorkshopBuildAnswer(answer) {
         : "";
     showWorkshopToast(`${TEXT.P4.CORRECT_MODAL_TITLE} +10 分！${cardNote}`);
   } else {
+    sound.play("wrong");
     showWorkshopToast(
       `${TEXT.P4.WRONG_MODAL_TITLE}，正确答案是：${result.correctAnswer}`,
     );
@@ -2731,6 +2905,23 @@ document.getElementById("race-next").addEventListener("click", () => {
   renderRace();
   startRaceTimer();
 });
+// Sound toggle: one switch, three buttons (homepage, workshop nav, race
+// section), always in sync. Default on; the choice persists in
+// localStorage (pzmm_ prefix) and silences effects and reading together.
+for (const id of SOUND_TOGGLE_IDS) {
+  const button = document.getElementById(id);
+  if (button) {
+    button.addEventListener("click", () => {
+      sound.toggle();
+      syncSoundToggles();
+    });
+  }
+}
+syncSoundToggles();
+const raceShareImageButton = document.getElementById("race-share-image");
+if (raceShareImageButton) {
+  raceShareImageButton.addEventListener("click", () => showRaceShareImage());
+}
 document.getElementById("race-copy").addEventListener("click", async () => {
   const input = document.getElementById("race-share-text");
   const status = document.getElementById("race-copy-status");
