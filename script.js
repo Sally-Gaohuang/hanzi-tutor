@@ -1343,7 +1343,7 @@ function renderRadicalRows(parent, entries) {
 }
 
 function renderWorkshopP0(view) {
-  view.append(element("h3", TEXT.P0.PAGE_TITLE));
+  view.append(element("h3", TEXT.P0.PAGE_TITLE, "workshop-duplicate-title"));
   view.append(element("p", TEXT.P0.WELCOME_TITLE));
   view.append(element("p", TEXT.P0.WELCOME_LINE1));
   view.append(element("p", TEXT.P0.WELCOME_LINE2));
@@ -1380,7 +1380,7 @@ function renderWorkshopP0(view) {
 }
 
 function renderWorkshopP1(view) {
-  view.append(element("h3", TEXT.P1.PAGE_TITLE));
+  view.append(element("h3", TEXT.P1.PAGE_TITLE, "workshop-duplicate-title"));
   view.append(badgeMedallionNode());
   const stage1 = element("div", undefined, "workshop-stage-card");
   stage1.append(element("h3", TEXT.P1.CARD_STAGE1_TITLE));

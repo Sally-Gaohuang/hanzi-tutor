@@ -1730,3 +1730,291 @@ body > dialog button {
   font-weight: 800;
   letter-spacing: 2px;
 }
+
+/* Responsive fit (2026-12-15): Sally's phone showed the workshop chrome
+   squeezed into half the screen — big title, wrapping status pill, six
+   uneven nav buttons, then the same title again before any game content.
+   Compact the header, even out the grids, and keep every screen inside
+   the viewport from 320px phones to desktop. Visual only. */
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+img {
+  max-width: 100%;
+}
+/* The P0/P1 view repeated the section title verbatim; the section
+   heading above already says it. */
+.workshop-duplicate-title {
+  display: none;
+}
+/* Card popup / modals always fit the viewport; scroll inside if short. */
+.workshop-modal-box {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+/* Collection listen buttons were 36px tall — thumb-sized now. */
+.char-card-tile .listen-btn {
+  min-height: 40px;
+}
+/* Race controls thumb-sized; the Possible Hanzi link gets a tap area. */
+#race-start,
+#race-next,
+#race-copy,
+.race-family-btn {
+  min-height: 44px;
+}
+#race a {
+  display: inline-block;
+  padding: 10px 4px;
+}
+/* The sound wheel was a fixed 280px — wider than a 320px phone's
+   content column once padding is counted. */
+.workshop-wheel-circle {
+  width: min(280px, calc(100vw - 80px));
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 14px 14px 48px;
+  }
+  /* Homepage: title on one line, guide/motto wrap evenly, and the
+     three small toggles share one even row instead of 2 + 1. */
+  .home-hero {
+    padding-top: 4px;
+  }
+  .home-hero h1 {
+    font-size: clamp(24px, 7.4vw, 34px);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .home-guide {
+    font-size: 17px;
+    text-wrap: balance;
+  }
+  .home-hero .motto {
+    font-size: 15px;
+    margin: 12px 0 4px;
+    text-wrap: balance;
+  }
+  .home-actions {
+    margin: 18px 0 12px;
+    gap: 12px;
+  }
+  .home-btn {
+    min-height: 72px;
+    padding: 12px 18px;
+  }
+  .home-toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .home-toggles button {
+    min-height: 46px;
+    padding: 8px 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .home-panel {
+    padding: 14px;
+  }
+
+  /* Workshop header: one compact title row with 玩法详情 beside it,
+     a tidy status pill, then the six nav buttons as an even 3 × 2
+     grid. Game content starts near the top of the screen. */
+  #workshop {
+    position: relative;
+  }
+  #workshop h2 {
+    font-size: 22px;
+    letter-spacing: 0;
+    margin: 2px 0 10px;
+    padding-right: 108px;
+    line-height: 1.3;
+  }
+  #workshop > p:nth-of-type(1) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+  #workshop-intro-toggle {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #workshop-intro {
+    margin: 0 0 10px;
+    line-height: 1.6;
+  }
+  #workshop-topinfo {
+    display: block;
+    margin: 0 0 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 14px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  #workshop-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 0 6px;
+  }
+  #workshop-nav button {
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: clamp(13px, 3.9vw, 15px);
+    white-space: nowrap;
+  }
+  .workshop-badge-medallion {
+    margin: 4px 0 8px;
+    padding: 5px 14px 5px 8px;
+    font-size: 15px;
+  }
+  .workshop-stage-card,
+  .workshop-family-card,
+  .workshop-level-card {
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+  .workshop-stage-card h3,
+  .workshop-family-card h3,
+  .workshop-level-card h3 {
+    margin: 6px 0;
+    font-size: 19px;
+  }
+  .workshop-question-top {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .workshop-big-char {
+    font-size: 88px;
+  }
+  .workshop-char-panel {
+    min-height: 148px;
+  }
+  .workshop-option {
+    min-height: 48px;
+  }
+
+  /* Archive rows and forge layout keep their columns on narrow phones. */
+  .workshop-radical-row {
+    gap: 6px;
+    padding: 10px;
+  }
+  .workshop-radical-tile {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+  .workshop-radical-name {
+    font-size: 17px;
+  }
+  .workshop-forge-layout {
+    gap: 8px;
+  }
+  .workshop-toolbox {
+    min-width: 62px;
+    padding: 8px 6px;
+  }
+  .workshop-toolbox .workshop-tile {
+    padding: 8px 6px;
+    font-size: 26px;
+  }
+
+  /* Card popup: smaller glyph, buttons reachable without scrolling
+     on a normal phone height. */
+  .workshop-modal-box {
+    width: calc(100vw - 28px);
+    padding: 18px 16px;
+  }
+  .char-card-popup {
+    padding: 18px 14px 12px;
+  }
+  .char-card-glyph {
+    font-size: 72px;
+  }
+  .workshop-modal-buttons button {
+    min-height: 48px;
+    flex: 1 1 auto;
+  }
+
+  /* Collection stays 3 across on phones, with tighter gutters. */
+  .char-card-grid {
+    gap: 8px;
+  }
+  .char-card-tile {
+    min-height: 104px;
+    padding: 10px 2px 8px;
+  }
+  .char-card-tile-glyph {
+    font-size: 40px;
+  }
+}
+
+@media (min-width: 601px) {
+  /* Tablet/desktop: collection tiles stop ballooning — more columns
+     of a sensible size instead of three giant ones. */
+  .char-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  #workshop-nav {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  #workshop-nav button {
+    min-height: 44px;
+    padding: 8px 4px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 900px) {
+  /* Desktop: the homepage column is capped and centred rather than
+     three full-width slabs floating in empty margins. */
+  .home-actions,
+  .home-toggles,
+  .home-panel {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .home-toggles {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  #workshop h2 {
+    font-size: 20px;
+    padding-right: 100px;
+  }
+  .workshop-archive-title,
+  .workshop-wheel-title {
+    font-size: 25px;
+    letter-spacing: 0;
+  }
+  .workshop-collection-title {
+    font-size: 25px;
+  }
+}
+@media (min-width: 601px) {
+  .home-actions,
+  .home-panel {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
