@@ -169,44 +169,414 @@ button {
   margin: 12px 0;
 }
 
-/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+/* AI 助教 · 汉字老师. Cream, teal-green and gold, matching the game.
+   Simple and clear for students: big words, big buttons, no technical terms. */
 .assistant {
-  margin-top: 48px;
+  margin-top: 32px;
+}
+.assistant-hero {
+  text-align: center;
+  padding: 26px 22px 22px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  box-shadow: 0 6px 18px rgba(120, 72, 0, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.assistant-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  border: 2px solid #0e4d43;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 5px 12px rgba(20, 102, 90, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.assistant-hero h2 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #14665a;
+  text-shadow: 0 2px 0 #fbe9a8;
+}
+.assistant-en {
+  margin: 2px 0 0;
+  font-size: 12px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  color: #8a6d1f;
+  text-transform: uppercase;
+}
+.assistant-intro {
+  margin: 14px auto 0;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.assistant-intro strong {
+  color: #14665a;
+}
+.assistant-status {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #fff3d6;
+  border: 1.5px solid #d9a441;
+  color: #7a5a12;
+  font-size: 14px;
+  font-weight: 700;
+}
+.assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 18px 0 4px;
+}
+.assistant-chip {
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1.5px solid #7fc4b8;
+  background: #fff;
+  color: #14665a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(20, 102, 90, 0.1);
+}
+.assistant-chip:hover {
+  background: #e6f4f1;
+}
+.assistant-actions-line {
+  font-size: 13px;
+  color: #8a6d1f;
+  text-align: center;
+  margin: 0;
+  padding: 8px 12px 12px;
+  background: #fff8e7;
 }
 
 /* The runtime reads these variables for its chat, settings and agent panels.
-   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
-   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
-   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
-   --ns-accent also underlines the chat header. */
+   White text sits on --ns-primary (the visitor's messages and settings buttons),
+   so keep it dark enough for white text. */
 #agent-app {
   --ns-font: system-ui, sans-serif;
-  --ns-bg: #ffffff;
-  --ns-fg: #1f2328;
-  --ns-primary: #a31621;
-  --ns-accent: #a31621;
-  --ns-border: #d0d7de;
+  --ns-bg: #fffdf5;
+  --ns-fg: #2f2a1a;
+  --ns-primary: #14665a;
+  --ns-accent: #14665a;
+  --ns-border: #bfe3dd;
   --ns-panelbg: #ffffff;
-  --ns-msgbg: #f6f8fa;
-  --ns-muted: #59636e;
+  --ns-msgbg: #ffffff;
+  --ns-muted: #6b6250;
+  --ns-radius: 16px;
+  --ns-user-bg: #14665a;
+  --ns-user-fg: #ffffff;
 }
 
+.assistant-chatcard {
+  margin-top: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #bfe3dd;
+  box-shadow: 0 6px 18px rgba(20, 102, 90, 0.12);
+}
+/* One column: the chat takes the full width, no empty side panel. */
 .assistant-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 16px;
-  margin-top: 16px;
+  display: block;
+}
+#agent-app [data-ns-slot="agents"] {
+  display: none;
+}
+
+/* Chat header bar: teal gradient, teacher name, status badge. */
+#agent-app .ns-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  color: #fff;
+}
+#agent-app .ns-title {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fff;
+}
+#agent-app .ns-llmbadge {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+/* Technical extras stay out of students' way. */
+#agent-app .ns-devtoggle,
+#agent-app .ns-breadcrumb,
+#agent-app .ns-in-use {
+  display: none;
 }
 
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no
    empty box. */
 #agent-app.ns-composed-app [data-ns-slot="chat"] {
-  height: 720px;
+  height: 560px;
 }
-/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
-   --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat {
-  background: var(--ns-bg);
+  background: linear-gradient(180deg, #fffdf5, #fff8e7);
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+}
+#agent-app .ns-msgs {
+  padding: 18px;
+  gap: 14px;
+}
+#agent-app .ns-msg {
+  padding: 12px 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  box-shadow: 0 2px 6px rgba(120, 72, 0, 0.07);
+}
+#agent-app .ns-msg.bot {
+  background: #ffffff;
+  border: 1.5px solid #e8dcc0;
+  border-radius: 4px 16px 16px 16px;
+}
+#agent-app .ns-msg.user {
+  border-radius: 16px 4px 16px 16px;
+}
+
+/* Big rounded input, gold send button. */
+#agent-app .ns-inputbar {
+  gap: 10px;
+  padding: 14px;
+  background: #fff;
+  border-top: 1.5px solid #e8dcc0;
+}
+#agent-app .ns-inputbar input.ns-input {
+  flex: 1 1 220px;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 2px solid #7fc4b8;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  background: #fffdf5;
+  color: #2f2a1a;
+  outline: none;
+}
+#agent-app .ns-inputbar input.ns-input:focus {
+  border-color: #14665a;
+  box-shadow: 0 0 0 3px rgba(47, 157, 140, 0.2);
+}
+#agent-app .ns-inputbar button.ns-send {
+  min-height: 52px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 2px solid #b8860b;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  color: #4a3200;
+  box-shadow: 0 4px 10px rgba(120, 72, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+}
+#agent-app .ns-inputbar button#ns-newchat {
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #7fc4b8;
+  background: #fff;
+  color: #14665a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Connect-your-key card. */
+.assistant-setup {
+  margin-top: 18px;
+  border-radius: 20px;
+  padding: 20px 22px;
+  background: linear-gradient(180deg, #ffffff, #fff8e7);
+  border: 2px solid #d9a441;
+  box-shadow: 0 4px 12px rgba(120, 72, 0, 0.12);
+}
+.assistant-setup h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #14665a;
+  letter-spacing: 1px;
+}
+.assistant-setup-plain {
+  margin: 10px 0 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.assistant-setup-plain strong {
+  color: #14665a;
+}
+.assistant-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+.assistant-step {
+  background: #fff;
+  border: 1.5px solid #bfe3dd;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.assistant-step-n {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  background: #14665a;
+  color: #fff;
+  font-weight: 900;
+  font-size: 13px;
+}
+.assistant-step strong {
+  display: block;
+  color: #14665a;
+  font-size: 15px;
+}
+.assistant-setup-details {
+  margin-top: 16px;
+}
+.assistant-setup-details > summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #14665a;
+  font-size: 16px;
+  padding: 8px 0;
+}
+.assistant-privacy {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #e6f4f1;
+  border: 1.5px solid #bfe3dd;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #0e4d43;
+}
+
+/* Settings form inside the card: plain words, big controls. */
+#agent-app .ns-settings-body {
+  padding: 10px 0 4px;
+  gap: 12px;
+  font-size: 15px;
+}
+#agent-app .ns-settings-body label {
+  margin: 0;
+  font-weight: 700;
+  color: #14665a;
+  font-size: 15px;
+}
+#agent-app .ns-settings-body input[type="text"],
+#agent-app .ns-settings-body input[type="password"],
+#agent-app .ns-settings-body input:not([type]),
+#agent-app .ns-settings-body select {
+  min-height: 50px;
+  padding: 11px 16px;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: #2f2a1a;
+  outline: none;
+}
+#agent-app .ns-settings-body button {
+  min-height: 50px;
+  padding: 11px 22px;
+  border-radius: 12px;
+  border: 2px solid #0e4d43;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(20, 102, 90, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+#agent-app .ns-settings-body button#ns-connect-otari,
+#agent-app .ns-settings-body button#ns-connect-openrouter {
+  border-color: #b8860b;
+  background: linear-gradient(180deg, #fbe08a, #f0b429);
+  color: #4a3200;
+  box-shadow: 0 4px 10px rgba(120, 72, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+#agent-app .ns-settings-body button.ghost {
+  background: #fff;
+  color: #14665a;
+  border: 1.5px solid #7fc4b8;
+  box-shadow: none;
+  font-weight: 700;
+}
+#agent-app .ns-key-help {
+  padding: 14px 16px;
+  border: 1.5px solid #bfe3dd;
+  border-radius: 14px;
+  background: #e6f4f1;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+#agent-app .ns-key-providers {
+  gap: 8px;
+}
+#agent-app .ns-key-providers a {
+  padding: 8px 14px;
+  border: 1.5px solid #7fc4b8;
+  border-radius: 999px;
+  background: #fff;
+  color: #14665a;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+#agent-app .ns-key-providers small {
+  color: #8a6d1f;
+  font-weight: 600;
+  font-size: 12px;
+}
+#agent-app .ns-hint {
+  font-size: 13.5px;
+  color: #6b6250;
+  line-height: 1.55;
+}
+#agent-app .ns-settings-advanced > summary {
+  cursor: pointer;
+  color: #6b6250;
+  font-size: 14px;
+  padding: 8px 0;
 }
 
 /* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
@@ -214,20 +584,9 @@ button {
 #agent-app input[type="radio"] {
   width: auto;
 }
-#agent-app .ns-header {
-  flex-wrap: wrap;
-}
-/* Site label rules add margins and bold text, and the inputs inside the labels inherit
-   the weight. */
-#agent-app .ns-settings-body label {
-  margin: 4px 0;
-  font-weight: 400;
-}
-/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
 #agent-app .ns-w-label {
   font-family: inherit;
 }
-/* Site label rules add margins to chat form fields and make their options bold. */
 #agent-app .ns-widget label {
   margin: 0;
 }
@@ -236,45 +595,30 @@ button {
 #agent-app .ns-w-toggle {
   font-weight: 400;
 }
-/* The runtime sizes radio and multi-choice options but not the checkbox label. */
 #agent-app .ns-w-toggle {
   font-size: 13px;
 }
-/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
 #agent-app button {
   margin: 0;
 }
-/* Chat choices are buttons with a light background. A site's button color can hide their
-   titles. */
 #agent-app .ns-w-choice {
   color: var(--ns-fg);
 }
-/* A site's button:hover background also reaches the runtime's plain buttons, behind
-   their dark text. Keep the runtime's own backgrounds. */
-#agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover {
   background: transparent;
 }
 #agent-app .ns-w-choice:disabled:hover {
   background: #fafbfc;
 }
-/* The runtime's message rule hides the partner consent card's own background, and its
-   Decline label then has too little contrast. */
 #agent-app .ns-consent {
   background: #fffbeb;
 }
-/* While a consent card waits, the status line above it already says "Contacting", though
-   nothing has been sent. Hide it until the visitor answers. */
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
   display: none;
 }
-/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
-   let the consent card's buttons shrink and split their labels. */
 #agent-app .ns-msg {
   overflow-wrap: break-word;
 }
-/* On a phone the consent card is too narrow for its three buttons in one row, and
-   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
 #agent-app .ns-consent-actions {
   flex-wrap: wrap;
 }
@@ -282,9 +626,7 @@ button {
   white-space: nowrap;
 }
 
-/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
-   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
-   wrapped buttons lined up on the left. */
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app. */
 body > dialog h2 {
   margin: 0 0 12px;
   font:
@@ -294,8 +636,6 @@ body > dialog h2 {
 body > dialog button {
   margin-right: 8px;
 }
-/* site.js's dialog: the details in two columns, and a plain decline button, so the two
-   choices do not look the same. */
 .assistant-review {
   max-width: 640px;
   width: 85%;
@@ -334,11 +674,22 @@ body > dialog button {
   border: 1px solid currentColor;
 }
 
-@media (max-width: 760px) {
-  .assistant-panels {
+@media (max-width: 560px) {
+  .assistant-steps {
     grid-template-columns: 1fr;
   }
-  /* On a phone, each detail goes under its label, so an email is not split. */
+  #agent-app.ns-composed-app [data-ns-slot="chat"] {
+    height: 480px;
+  }
+  #agent-app .ns-inputbar input.ns-input {
+    flex: 1 1 100%;
+  }
+  #agent-app .ns-inputbar button.ns-send {
+    flex: 1;
+  }
+  #agent-app .ns-llmbadge {
+    margin-left: 0;
+  }
   .assistant-review dl {
     grid-template-columns: 1fr;
     gap: 0;

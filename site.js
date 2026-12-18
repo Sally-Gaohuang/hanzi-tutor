@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can show you any of the 31 characters — their pinyin, meaning and example words — quiz you, mark your answers, play the 偏旁密码 workshop game and the 5-round radical race game with you, and find idioms from the Idiom Library.";
+  static GREETING = "你好！我是汉字老师。我可以带你认 27 个形声字（拼音、意思、组词），陪你玩偏旁密码闯关和拼字竞速，出小测验考你，还能帮你查成语。点上面的问题，或者直接打字问我。";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -47,16 +47,19 @@ export class AssistantMount {
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      AssistantMount.needsKey = needsKey;
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+        ? "还差一步：连上 AI 就能开始问"
+        : "老师准备好了，可以开始问了";
+      AssistantMount.plainWords();
+      AssistantMount.wireChips();
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the page directly.";
+      status.textContent = "老师暂时来不了，你可以先自己玩游戏。";
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -71,6 +74,173 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  /**
+   * Rewrite the runtime's English, technical labels in plain Chinese a student
+   * understands at a glance. Only words change; every control keeps working.
+   */
+  static plainWords() {
+    const app = document.querySelector("#agent-app");
+    if (!app) return;
+    const setText = (selector, text) => {
+      const el = app.querySelector(selector);
+      if (el) el.textContent = text;
+      return el;
+    };
+    // Chat header: teacher name and a friendly status badge.
+    setText(".ns-title", "汉字老师");
+    const badge = app.querySelector(".ns-llmbadge");
+    if (badge) {
+      badge.textContent = AssistantMount.needsKey ? "还差一步：连上 AI" : "可以开始问了";
+      badge.removeAttribute("title");
+    }
+    // First message before a key is connected: welcome, not instructions in English.
+    if (AssistantMount.needsKey) {
+      const first = app.querySelector("#ns-msgs .ns-msg.bot");
+      if (first) {
+        first.textContent = "你好！我是汉字老师。我可以带你认 27 个形声字（拼音、意思、组词），陪你玩偏旁密码闯关和拼字竞速，出小测验考你，还能帮你查成语。\n\n第一次用，先在下面「连上 AI」（一分钟就好），然后点上面的问题，或者直接打字问我。";
+      }
+    }
+    // Chat input and buttons.
+    const input = app.querySelector("#ns-input");
+    if (input) {
+      input.placeholder = "问汉字老师一个问题…";
+      input.setAttribute("aria-label", "问汉字老师一个问题");
+      // The official conformance check looks for this marker to find the input.
+      input.setAttribute("data-agent-check", "input");
+    }
+    const send = setText("#ns-send", "发送");
+    if (send) send.title = "发送问题";
+    const newChat = setText("#ns-newchat", "新对话");
+    if (newChat) newChat.title = "开始新对话";
+    // While the teacher is answering, the runtime renames Send to "Update".
+    if (send && typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => {
+        if (send.textContent === "Update") send.textContent = "补充一句";
+        else if (send.textContent === "Send") send.textContent = "发送";
+      }).observe(send, { childList: true, characterData: true, subtree: true });
+    }
+    // Key setup form.
+    const labelText = (control, text) => {
+      const label = control?.closest("label");
+      if (!label) return;
+      const span = label.querySelector("span");
+      if (span) span.textContent = text;
+      else if (label.firstChild) label.firstChild.textContent = `${text} `;
+    };
+    labelText(app.querySelector("#ns-profile"), "以前保存的");
+    const profileSelect = app.querySelector("#ns-profile");
+    const relabelProfile = () => {
+      profileSelect?.querySelectorAll("option").forEach((option) => {
+        if (option.value === "") option.textContent = "新的（还没保存）";
+      });
+    };
+    relabelProfile();
+    if (profileSelect && typeof MutationObserver !== "undefined") {
+      new MutationObserver(relabelProfile).observe(profileSelect, { childList: true });
+    }
+    app.querySelectorAll(".ns-or").forEach((or) => { or.textContent = "或者"; });
+    // "14 website actions connected" line inside the chat.
+    app.querySelectorAll("details, summary, div, p").forEach((el) => {
+      if (el.children.length === 0 && /website actions connected/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/\d+ website actions connected/, "老师能直接帮你开游戏、出题、批改");
+      }
+    });
+    labelText(app.querySelector("#ns-key"), "你的钥匙 *");
+    const keyInput = app.querySelector("#ns-key");
+    if (keyInput) keyInput.placeholder = "把钥匙粘贴到这里";
+    setText("#ns-apply", "保存并开始");
+    setText("#ns-connect-otari", "用 Otari 一键连接");
+    setText("#ns-connect-openrouter", "用 OpenRouter 一键连接");
+    // The "no key yet" help box.
+    const help = app.querySelector(".ns-key-help");
+    if (help) {
+      const strong = help.querySelector("strong");
+      if (strong) strong.textContent = "还没有钥匙？";
+      const paragraphs = help.querySelectorAll("p");
+      if (paragraphs[0]) paragraphs[0].textContent = "钥匙是 AI 服务给你的一串字符，就像开门的钥匙。它不是你的密码。";
+      if (paragraphs[1]) paragraphs[1].textContent = "选一个下面的服务，注册后创建钥匙。点开后，设置会自动填好。";
+      const helpLink = help.querySelector(":scope > a");
+      if (helpLink) helpLink.textContent = "什么是钥匙？怎么拿到？ ↗";
+      help.querySelectorAll(".ns-key-providers small").forEach((small) => {
+        small.textContent = small.textContent.includes("Free") ? "有免费额度" : "可能需要付费";
+      });
+      const hint = help.querySelector(".ns-hint");
+      if (hint) hint.textContent = "免费额度有次数限制，不同地区可能不一样。有些服务需要付费。";
+    }
+    // One-click connect explanations under the buttons.
+    app.querySelectorAll(".ns-start-actions + .ns-hint, .ns-settings-body > .ns-hint").forEach((hint) => {
+      if (hint.textContent.startsWith("Connect with Otari")) {
+        hint.textContent = "用 Otari 一键连接：登录 otari.ai，点同意就好，不用复制钥匙。花多少钱、什么时候到期，你自己定。";
+      } else if (hint.textContent.startsWith("Connect with OpenRouter")) {
+        hint.textContent = "用 OpenRouter 一键连接：登录后点同意就好，不用复制钥匙。用的是免费的，每天有次数限制。";
+      }
+    });
+    // Manage-key links.
+    const manage = (selector, text, hintText) => {
+      const box = app.querySelector(selector);
+      if (!box) return;
+      const link = box.querySelector("a");
+      if (link) link.textContent = text;
+      const hint = box.querySelector(".ns-hint");
+      if (hint) hint.textContent = hintText;
+    };
+    manage(".ns-openrouter-key", "在 OpenRouter 管理这把钥匙 ↗", "可以看花了多少、设定上限，或者把钥匙作废。");
+    manage(".ns-otari-key", "在 Otari 管理这把钥匙 ↗", "可以看花了多少，或者把钥匙作废。");
+    // Advanced settings: students can ignore these.
+    setText(".ns-settings-advanced > summary", "更多设置（一般不用管）");
+    labelText(app.querySelector("#ns-profile-name"), "名字（可不填）");
+    const profileName = app.querySelector("#ns-profile-name");
+    if (profileName) profileName.placeholder = "例如：Google AI Studio";
+    labelText(app.querySelector("#ns-model"), "用哪个 AI（可不填）");
+    const model = app.querySelector("#ns-model");
+    if (model) model.placeholder = "不用填，用网站选好的";
+    labelText(app.querySelector("#ns-router"), "网址（可不填）");
+    const router = app.querySelector("#ns-router");
+    if (router) router.placeholder = "不用填";
+    setText("#ns-save-profile", "保存");
+    setText("#ns-delete-profile", "删除");
+    // Hints the runtime rewrites as the visitor types: keep them in plain words too.
+    const plainHint = (el) => {
+      if (!el || !el.textContent) return;
+      const t = el.textContent;
+      if (/API key is required/.test(t)) el.textContent = "还没有钥匙。先把钥匙粘贴到上面。";
+      else if (/^Saved setup/.test(t)) el.textContent = "保存好了。";
+      else if (/Saved setups are kept/.test(t)) el.textContent = "保存的钥匙只存在这个浏览器里。";
+      else if (/To start,/.test(t)) el.textContent = "先连上 AI：点上面的「一键连接」，或者选一个服务拿到钥匙，粘贴后点「保存并开始」。";
+      else if (/MOCK|mock|router|Provider URL|passes your key|sends your key/.test(t)) el.textContent = "钥匙只存在你的浏览器里，问题会直接发给你选的 AI 服务。";
+    };
+    ["#ns-profile-hint", "#ns-router-hint"].forEach((selector) => {
+      const el = app.querySelector(selector);
+      if (!el) return;
+      plainHint(el);
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => plainHint(el)).observe(el, { childList: true, characterData: true, subtree: true });
+      }
+    });
+  }
+
+  /**
+   * Example questions above the chat: one tap asks. Before AI is connected, a tap
+   * fills the question in and points to the connect card instead of sending.
+   */
+  static wireChips() {
+    document.querySelectorAll(".assistant-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const input = document.querySelector("#ns-input");
+        if (!input) return;
+        input.value = chip.textContent.trim();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        if (AssistantMount.needsKey) {
+          document.querySelector(".assistant-setup")?.scrollIntoView({ behavior: "smooth" });
+          const status = document.querySelector("#assistant-status");
+          if (status) status.textContent = "先连上 AI，问题已经帮你填好了";
+        } else {
+          document.querySelector("#ns-send")?.click();
+        }
+      });
+    });
   }
 
   /**

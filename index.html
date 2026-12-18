@@ -121,17 +121,42 @@
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading" hidden>
-      <h2 id="assistant-heading">Ask the tutor</h2>
-      <p>Hanzi Laoshi can show you a character, quiz you, mark your answers, play the 偏旁密码 workshop game and the radical race game with you, and find idioms from the <a href="https://sally-gaohuang.github.io/hanzi-tutor/idiom-library/">Idiom Library</a> — a separate demo site.</p>
-      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You bring your own key: it stays in your browser, and the tutor never asks for passwords or payment details. You confirm anything that cannot be undone before it happens.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <header class="assistant-hero">
+        <div class="assistant-seal" aria-hidden="true">师</div>
+        <h2 id="assistant-heading">AI 助教 · 汉字老师</h2>
+        <p class="assistant-en">Ask the Tutor</p>
+        <p class="assistant-intro">问我汉字的问题，我陪你<strong>闯关、拼字竞速</strong>，还能<strong>出题考你、批改答案</strong>，帮你查成语。</p>
+        <p id="assistant-status" class="assistant-status" role="status">老师正在准备…</p>
+      </header>
+      <div class="assistant-chips" aria-label="试试这样问">
+        <button class="assistant-chip" type="button">跑和抱为什么都有「包」？</button>
+        <button class="assistant-chip" type="button">考我五个字</button>
+        <button class="assistant-chip" type="button">开始拼字竞速</button>
+        <button class="assistant-chip" type="button">「画蛇添足」是什么意思？</button>
+      </div>
       <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+        <div class="assistant-chatcard">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <p class="assistant-actions-line">老师能直接帮你开游戏、出题、批改</p>
         </div>
-        <div data-ns-slot="settings"></div>
+        <section class="assistant-setup" aria-label="连上 AI">
+          <h3>连上 AI（用你自己的钥匙）</h3>
+          <p class="assistant-setup-plain">问老师问题需要一把<strong>钥匙</strong>，就像开门的钥匙，让这个网页替你向 AI 提问。<strong>游戏本身完全免费、不用钥匙</strong>，只有问 AI 老师时才需要。</p>
+          <div class="assistant-steps">
+            <div class="assistant-step"><span class="assistant-step-n">1</span><strong>选一个 AI 服务</strong>下面几个有免费额度，点开注册就能拿到钥匙。</div>
+            <div class="assistant-step"><span class="assistant-step-n">2</span><strong>复制钥匙</strong>在那个网站创建钥匙，复制那串字符。</div>
+            <div class="assistant-step"><span class="assistant-step-n">3</span><strong>粘贴并开始</strong>粘到下面框里，点「保存并开始」就能问了。</div>
+          </div>
+          <details class="assistant-setup-details">
+            <summary>粘贴钥匙 / 一键连接</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+          <p class="assistant-privacy">放心：钥匙只存在你自己的浏览器里，不会发给我们；老师永远不会问你要密码或付款资料。你的问题会发给你选的 AI 服务。</p>
+        </section>
       </div>
     </section>
   </main>
