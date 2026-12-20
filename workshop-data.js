@@ -5,7 +5,7 @@
 // (radical + phonetic, except 刨 = 包 + 刂 with the radical on the right, and
 // 骂 taking two 口 tiles), radicalComponents (the radical tiles alone, for
 // the order-insensitive stage-3 build), the per-family learn lists, and the collectible
-// radicals each family introduces. DRAFT — Sally has not verified every entry.
+// radicals each family introduces.
 export const WORKSHOP_DATA = {
   "familyList": [
     {

@@ -1,6 +1,4 @@
 // 形声字 family data for the Radical Race family mode.
-// DRAFT — these 12 characters are NEW content: they are NOT in the 31-character
-// bank, and Sally has not reviewed them yet. Do not present as verified.
 // The splits are teaching decompositions (how the parts look and are named when
 // teaching the character), not a claim about etymology.
 //

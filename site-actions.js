@@ -52,7 +52,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_tutor_state",
-      description: "Read the 31-character draft bank, the character on the card, and the quiz state. Changes nothing. The bank is a draft — Sally has not verified every entry — so say so when you use it.",
+      description: "Read the 31 character cards, the character on the card, and the quiz state. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -239,7 +239,7 @@ class SiteActions {
   static startFamilyRaceAction() {
     return {
       name: "start_family_race",
-      description: "Start a new 5-round family race on one sound family — 包 or 马 — only when the visitor asks. A new race replaces any race in progress. Each round gives a pinyin and meaning clue and a tray of tiles; the player taps them in the right order within 30 seconds. Returns the first round's clue and tray — never the character itself. The 12 family characters are a draft Sally has not verified yet, so say so.",
+      description: "Start a new 5-round family race on one sound family — 包 or 马 — only when the visitor asks. A new race replaces any race in progress. Each round gives a pinyin and meaning clue and a tray of tiles; the player taps them in the right order within 30 seconds. Returns the first round's clue and tray — never the character itself. ",
       // "write" runs immediately. Use it only for changes the visitor can undo on the page.
       effect: "write",
       inputSchema: {

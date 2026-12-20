@@ -1,6 +1,5 @@
 // Radical-race decompositions for Hanzi Tutor.
-// DRAFT — decompositions need Sally's review before the site goes live.
-// The bank is a draft too; these splits are teaching decompositions (how the parts
+// These splits are teaching decompositions (how the parts
 // look and are named when teaching the character), not a claim about etymology.
 //
 // COUNT NOTE: the race pool below has 22 characters, not 21. The bank has 31

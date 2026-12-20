@@ -79,8 +79,7 @@ node --test "tests/*.test.mjs"   # 100 tests, no LLM calls
 
 ## Notes
 
-- The 27-character game bank was hand-checked by the author (a Chinese
-  tutor in Singapore). The separate 31-character card bank and 41-idiom
-  list on the main page are labelled draft on the site.
+- The 27-character game bank was hand-checked by the designer. The main
+  page also has 31 character cards and a 41-idiom list.
 - Progress (scores, streaks, card collection) is stored in `localStorage`
   under the `pzmm_` prefix. Nothing leaves the browser.

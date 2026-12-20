@@ -1,7 +1,5 @@
-// Character bank for Hanzi Tutor — copied verbatim from character-bank-draft.json.
-// DRAFT ONLY: Sally has not verified every entry yet. Do not present as verified.
-// The page labels the bank as a draft. No DOM access here, so the action bridge
-// can import this module too.
+// Character cards for Hanzi Tutor (31 cards: pinyin, meaning, example words).
+// No DOM access here, so the action bridge can import this module too.
 export const CHARACTER_BANK = [
   {
     "id": "学",

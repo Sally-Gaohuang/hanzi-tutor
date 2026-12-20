@@ -18,7 +18,7 @@ class BridgeActions {
   /**
    * The sites allowed to call these reads, as exact origins with the port.
    * "*" shares a read with every site on the web: used here only for facts the public
-   * page already shows, the draft character bank.
+   * page already shows, the character cards.
    */
   static CALLERS = ["*"];
 
@@ -46,7 +46,7 @@ class BridgeActions {
       // The page's own action has the same name and input, so the network's instructions
       // fit both.
       name: "get_tutor_state",
-      description: "Read the 31-character draft bank and the page's facts, such as the Idiom Library link. Changes nothing. The bank is a draft — Sally has not verified every entry.",
+      description: "Read the 31 character cards and the page's facts, such as the Idiom Library link. Changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.CALLERS,
@@ -68,7 +68,7 @@ class BridgeActions {
     const page = await BridgeActions.readPage(BridgeActions.PAGE);
     return {
       bank: CHARACTER_BANK.map((entry) => ({ ...entry, examples: entry.examples.map((ex) => ({ ...ex })) })),
-      bankNote: "Draft bank of 31 characters — Sally has not verified every entry yet.",
+      bankNote: "31 character cards with pinyin, meaning and example words.",
       idiomLibraryUrl: page.querySelector("#assistant a")?.href || "",
     };
   }

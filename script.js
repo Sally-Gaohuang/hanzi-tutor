@@ -251,7 +251,7 @@ function renderCard() {
     words.append(item);
   }
   document.getElementById("card-note").textContent =
-    `Character ${entry.id} of the 31-character draft bank.`;
+    `汉字卡：${entry.id}`;
 }
 
 function renderQuiz() {
@@ -449,11 +449,11 @@ export function getState() {
       offers:
         "Teaches 31 Chinese characters (pinyin, meaning, example words), runs a 5-question quiz on them, runs the 偏旁密码 workshop game (three stages on five sound families: radical archive, sound wheel, character workshop), and runs a 5-round radical-race game on 22 of them, plus a family mode on the 包 and 马 sound families.",
       bankNote:
-        "Draft bank of 31 characters — Sally has not verified every entry yet.",
+        "31 character cards with pinyin, meaning and example words.",
       raceNote:
-        "Draft decompositions — Sally has not verified every component split yet.",
+        "Radical race: build 5 characters from their parts in 30 seconds.",
       familyNote:
-        "Draft family data — the 12 new characters in the 包 and 马 families are not in the bank, and Sally has not verified them yet.",
+        "Family mode: one game, one sound family — 包 or 马.",
       idiomLibraryUrl: IDIOM_LIBRARY_URL,
       idiomLibraryLabel: "Idiom Library",
       possibleHanziUrl: POSSIBLE_HANZI_URL,

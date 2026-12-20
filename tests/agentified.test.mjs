@@ -416,7 +416,7 @@ class AgentifiedSiteTest {
     const state = model.toolResults(1)[0].result;
     assert.equal(state.bank.length, 31);
     assert.equal(state.currentCharacter.char, "学");
-    assert.ok(state.pageFacts.bankNote.includes("Draft bank"));
+    assert.ok(state.pageFacts.bankNote.includes("31 character cards"));
     // Every model call sends the system prompt (the instructions and the runtime's
     // notes) and every tool's definition, so both count toward one budget.
     const sent = model.calls[0];

@@ -449,12 +449,12 @@ test("page buttons: a family button starts a family race, tiles reveal the answe
   App.page.stopRaceTimer();
 });
 
-test("page state: the family picker and the draft family note are present", async () => {
+test("page state: the family picker and the family note are present", async () => {
   const state = App.page.getState();
   assert.ok(state.pageFacts.offers.includes("family mode"));
-  assert.ok(state.pageFacts.familyNote.includes("Draft family data"));
+  assert.ok(state.pageFacts.familyNote.includes("Family mode"));
   const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(page.includes('id="race-family-包"'), "index.html has no 包 family button.");
   assert.ok(page.includes('id="race-family-马"'), "index.html has no 马 family button.");
-  assert.ok(page.includes("Sally has not verified them yet"), "The family section does not label the 12 new characters as a draft.");
+  assert.ok(page.includes("一局只拼同一个家族的字"), "The family section has no plain family-mode note.");
 });

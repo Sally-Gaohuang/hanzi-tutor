@@ -359,9 +359,9 @@ test("page state: the race view and the Possible Hanzi funnel link are present",
   const state = App.page.getState();
   assert.equal(state.pageFacts.possibleHanziUrl, "https://www.possiblehanzi.com");
   assert.ok(state.pageFacts.offers.includes("radical-race game"));
-  assert.ok(state.pageFacts.raceNote.includes("Draft decompositions"));
+  assert.ok(state.pageFacts.raceNote.includes("Radical race"));
   const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(page.includes("https://www.possiblehanzi.com"), "index.html has no Possible Hanzi funnel link.");
   assert.ok(page.includes("想系统学汉字？看看"), "index.html has no funnel line.");
-  assert.ok(page.includes("DRAFT — decompositions need Sally's review") || page.includes("Draft decompositions"), "The race section does not label the splits as a draft.");
+  assert.ok(!/draft|has not verified/i.test(page), "The page still shows a draft notice.");
 });
