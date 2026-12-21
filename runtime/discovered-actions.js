@@ -1,6 +1,6 @@
 // Static, publisher-approved HTTP descriptions. Never evaluate website/model code.
-import { cloneData, validateData } from "./actions.js?v=20261221j";
-import { sha256Hex } from "./web-crypto.js?v=20261221j";
+import { cloneData, validateData } from "./actions.js?v=20261221k";
+import { sha256Hex } from "./web-crypto.js?v=20261221k";
 
 function url(value) {
   const u = new URL(value);

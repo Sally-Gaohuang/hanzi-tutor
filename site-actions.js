@@ -11,9 +11,9 @@
 // ?v= cache-busting query in index.html), or the browser executes script.js
 // twice: every click handler registers twice, so toggles open-then-close in
 // one click and progression handlers fight each other. Bump both together.
-import { App } from "./script.js?v=20261221j";
-import { characterIds } from "./bank.js?v=20261221j";
-import { searchQa } from "./qa-data.js?v=20261221j";
+import { App } from "./script.js?v=20261221k";
+import { characterIds } from "./bank.js?v=20261221k";
+import { loadQaBank, searchQa } from "./qa-data.js?v=20261221k";
 
 export const CHARACTER_IDS = characterIds();
 
@@ -67,7 +67,8 @@ class SiteActions {
         additionalProperties: false,
       },
       execute: async (args) => {
-        const results = searchQa(args?.keyword || "", args?.category || "全部");
+        const bank = await loadQaBank();
+        const results = searchQa(bank, args?.keyword || "", args?.category || "全部");
         return { ok: true, count: results.length, results: results.slice(0, 10) };
       },
     };

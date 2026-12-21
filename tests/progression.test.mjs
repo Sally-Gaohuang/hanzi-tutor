@@ -36,7 +36,8 @@ test("all module references carry one identical ?v= version", async () => {
     /(?:from\s*|import\s*\(\s*|import\s+|src="|href=")["']?(\.{0,2}\/?[A-Za-z0-9_./-]+\.(?:js|mjs|css))(\?v=([A-Za-z0-9]+))?["']/g;
   async function walk(dirUrl, rel) {
     for (const entry of await readdir(dirUrl, { withFileTypes: true })) {
-      if (entry.name === "tests" || entry.name === "generated") continue;
+      // tools/ is Node-only build scripts, never loaded by the browser.
+      if (entry.name === "tests" || entry.name === "generated" || entry.name === "tools") continue;
       const childRel = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
         await walk(new URL(`${entry.name}/`, dirUrl), childRel);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>偏旁密码 · 形声字工坊 — Hanzi Tutor</title>
-  <link rel="stylesheet" href="styles.css?v=20261221j">
+  <link rel="stylesheet" href="styles.css?v=20261221k">
 </head>
 <body>
   <main>
@@ -124,19 +124,21 @@
         <div class="assistant-seal" aria-hidden="true">问</div>
         <h2 id="assistant-heading">汉字问答</h2>
         <p class="assistant-en">Questions &amp; Answers</p>
-        <p class="assistant-intro">答案都提前写好了，<strong>不用登录、不用等</strong>。选一个分类，或打一个字、一个词找问题，点问题看答案。</p>
+        <p class="assistant-intro">27 个字，每个字 100 个问题，共 2700 题，答案都提前写好了，<strong>不用登录、不用等</strong>。选分类或家族，或打一个字、一个词找问题，点问题看答案。</p>
       </header>
       <div class="qa-search-row">
         <label class="qa-search-label" for="qa-search">找问题</label>
-        <input id="qa-search" data-agent-check="input" type="search" placeholder="打一个字或词，比如：包" autocomplete="off">
+        <input id="qa-search" data-agent-check="input" type="search" placeholder="打一个字或词，比如：跑、pao、意思、组词" autocomplete="off">
       </div>
       <div id="qa-categories" class="qa-categories" aria-label="问题分类"></div>
+      <div id="qa-families" class="qa-categories" aria-label="汉字家族"></div>
       <p id="qa-count" class="qa-count" role="status"></p>
       <div id="qa-list" class="qa-list"></div>
+      <button id="qa-more" class="qa-more" type="button" hidden>看更多</button>
     </section>
       </div>
     </section>
   </main>
-  <script type="module" src="script.js?v=20261221j"></script>
+  <script type="module" src="script.js?v=20261221k"></script>
 </body>
 </html>

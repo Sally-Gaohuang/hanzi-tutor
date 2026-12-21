@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261221j";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261221j";
-import { familyIds } from "./family-components.js?v=20261221j";
-import { WorkshopGame } from "./workshop.js?v=20261221j";
-import TEXT from "./workshop-text.js?v=20261221j";
-import { sound } from "./sound.js?v=20261221j";
-import { initQa } from "./qa.js?v=20261221j";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261221k";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261221k";
+import { familyIds } from "./family-components.js?v=20261221k";
+import { WorkshopGame } from "./workshop.js?v=20261221k";
+import TEXT from "./workshop-text.js?v=20261221k";
+import { sound } from "./sound.js?v=20261221k";
+import { initQa } from "./qa.js?v=20261221k";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261221j";
+} from "./workshop-data.js?v=20261221k";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the

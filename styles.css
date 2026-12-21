@@ -2854,3 +2854,5 @@ img {
 .qa-arrow { color: #c9a227; }
 .qa-hints { color: #6b6250; font-size: 0.85rem; margin: 0.35rem 0 0; }
 .qa-answer { margin: 0.7rem 0 0; padding-top: 0.7rem; border-top: 1px dashed #bfe3dd; line-height: 1.7; color: #2f2a1a; }
+
+.qa-more { margin-top: 0.9rem; padding: 0.7rem 1.6rem; border: 2px solid #c9a227; border-radius: 999px; background: #14665a; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
