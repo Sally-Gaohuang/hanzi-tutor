@@ -1,7 +1,7 @@
 // Changed by agentic-web. See README.md in this folder for what changed.
-import { ActionRegistry, cloneData, validateData } from "./actions.js";
-import { registerFormActions, watchHostForms } from "./form-actions.js";
-import { loadDiscoveredActions } from "./discovered-actions.js";
+import { ActionRegistry, cloneData, validateData } from "./actions.js?v=20261221g";
+import { registerFormActions, watchHostForms } from "./form-actions.js?v=20261221g";
+import { loadDiscoveredActions } from "./discovered-actions.js?v=20261221g";
 
 const protocol = "nsdeploy-actions-v1";
 export function sameOriginAsset(base, path) {

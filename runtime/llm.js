@@ -1,8 +1,8 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
 
-import { assertModelForRouter, normalizeModelName } from "./model.js";
-import { ProviderError } from "./provider-error.js";
+import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261221g";
+import { ProviderError } from "./provider-error.js?v=20261221g";
 
 function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }

@@ -1,2 +1,2 @@
-import { serveActionBridge } from "./action-transport.js";
+import { serveActionBridge } from "./action-transport.js?v=20261221g";
 serveActionBridge().catch(error => { document.body.textContent = `Action bridge error: ${error.message}`; });

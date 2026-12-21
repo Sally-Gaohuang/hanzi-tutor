@@ -6,7 +6,7 @@
 // (--ns-primary, --ns-bg, --ns-font, etc.) set on the host page; this module
 // imposes layout, not brand.
 
-import { ChatMessageType } from "./kernel.js";
+import { ChatMessageType } from "./kernel.js?v=20261221g";
 import {
   canUseByokCookie,
   deleteByokProfile,
@@ -19,17 +19,17 @@ import {
   saveTabByokSetup,
   selectByokProfile,
   upsertByokProfile,
-} from "./byok.js";
-import { effectiveModel, isPlaceholderModel, normalizeModelName } from "./model.js";
-import { normalizePresentation } from "./cruse.js";
-import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js";
-import { createTurnStatusController } from "./turn-status.js";
-import { reviewActions, setActionWindowPrompt } from "./action-transport.js";
-import { OpenRouterConnect } from "./openrouter-connect.js";
-import { OtariConnect } from "./otari-connect.js?v=20261221f";
-import { InUseLine } from "./in-use-line.js";
-import { EnterKey } from "./enter-key.js";
-import { isPublisherFundedRouter } from "./engine.js";
+} from "./byok.js?v=20261221g";
+import { effectiveModel, isPlaceholderModel, normalizeModelName } from "./model.js?v=20261221g";
+import { normalizePresentation } from "./cruse.js?v=20261221g";
+import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js?v=20261221g";
+import { createTurnStatusController } from "./turn-status.js?v=20261221g";
+import { reviewActions, setActionWindowPrompt } from "./action-transport.js?v=20261221g";
+import { OpenRouterConnect } from "./openrouter-connect.js?v=20261221g";
+import { OtariConnect } from "./otari-connect.js?v=20261221g";
+import { InUseLine } from "./in-use-line.js?v=20261221g";
+import { EnterKey } from "./enter-key.js?v=20261221g";
+import { isPublisherFundedRouter } from "./engine.js?v=20261221g";
 
 export const AI_MODEL_SETTINGS_LABEL = "AI model settings";
 export const API_KEY_HELP_URL = "https://ai.google.dev/gemini-api/docs/api-key";

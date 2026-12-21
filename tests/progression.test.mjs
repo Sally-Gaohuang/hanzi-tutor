@@ -5,7 +5,7 @@
 //    appear dead) and progression handlers fight each other (stuck at 包）.
 // 2. Passing 包 easy unlocks 青， and existing charCards survive (migration).
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { WorkshopGame } from "../workshop.js";
 
@@ -23,6 +23,40 @@ test("script.js is referenced by one identical URL everywhere", async () => {
     pageSrc,
     `site-actions imports ${importSrc} but page loads ${pageSrc}: ` +
       "script.js would execute twice",
+  );
+});
+
+// 3. EVERY module reference must carry the same ?v= version. Browsers cache
+//    ES modules by URL: versioning only index.html left runtime/*.js cached,
+//    so Sally's Chrome kept the old otari.ai host after the api.otari.ai fix.
+test("all module references carry one identical ?v= version", async () => {
+  const root = new URL("../", import.meta.url);
+  const versions = new Map();
+  const refRe =
+    /(?:from\s*|import\s*\(\s*|import\s+|src="|href=")["']?(\.{0,2}\/?[A-Za-z0-9_./-]+\.(?:js|mjs|css))(\?v=([A-Za-z0-9]+))?["']/g;
+  async function walk(dirUrl, rel) {
+    for (const entry of await readdir(dirUrl, { withFileTypes: true })) {
+      if (entry.name === "tests" || entry.name === "generated") continue;
+      const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        await walk(new URL(`${entry.name}/`, dirUrl), childRel);
+      } else if (/\.(js|mjs|html)$/.test(entry.name)) {
+        const text = await readFile(new URL(entry.name, dirUrl), "utf8");
+        for (const m of text.matchAll(refRe)) {
+          assert.ok(
+            m[3],
+            `${childRel} references ${m[1]} without ?v= (browser may cache it)`,
+          );
+          if (!versions.has(m[3])) versions.set(m[3], childRel);
+        }
+      }
+    }
+  }
+  await walk(root, "");
+  assert.equal(
+    versions.size,
+    1,
+    `mixed module versions: ${[...versions].map(([v, f]) => `${v} (${f})`).join(", ")}`,
   );
 });
 
