@@ -122,6 +122,18 @@ export class AssistantMount {
     // Login-only connection: the runtime settings stay behind the scenes.
     // Only the two login buttons show; if neither can run here (framed page),
     // fall back to the paste path so the assistant is never a dead end.
+    const hideSettings = () => {
+      app.querySelectorAll(".ns-settings > summary, .ns-in-use, .ns-settings-body > label, .ns-key-help, .ns-openrouter-key, .ns-otari-key, #ns-apply, .ns-or, .ns-settings-advanced, #ns-profile-hint, #ns-connect-openrouter, .ns-start-actions + .ns-hint").forEach((el) => {
+        el.style.setProperty("display", "none", "important");
+        el.setAttribute("aria-hidden", "true");
+      });
+    };
+    hideSettings();
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(hideSettings).observe(app, { childList: true, subtree: true });
+    }
+    let sweeps = 0;
+    const sweepTimer = setInterval(() => { hideSettings(); if (++sweeps > 30) clearInterval(sweepTimer); }, 1000);
     app.querySelector(".ns-settings")?.setAttribute("open", "");
     if (!AssistantMount.needsKey) {
       document.querySelector(".assistant-setup")?.setAttribute("hidden", "");
@@ -181,11 +193,11 @@ export class AssistantMount {
       if (span) span.textContent = text;
       else if (label.firstChild) label.firstChild.textContent = `${text} `;
     };
-    labelText(app.querySelector("#ns-profile"), "以前保存的");
+    labelText(app.querySelector("#ns-profile"), "");
     const profileSelect = app.querySelector("#ns-profile");
     const relabelProfile = () => {
       profileSelect?.querySelectorAll("option").forEach((option) => {
-        if (option.value === "") option.textContent = "新的（还没保存）";
+        if (option.value === "") option.textContent = "";
       });
     };
     relabelProfile();
@@ -202,9 +214,9 @@ export class AssistantMount {
     labelText(app.querySelector("#ns-key"), "登录");
     const keyInput = app.querySelector("#ns-key");
     if (keyInput) keyInput.placeholder = "";
-    setText("#ns-apply", "保存并开始");
+    setText("#ns-apply", "");
     setText("#ns-connect-otari", "用 Google 账号登录");
-    setText("#ns-connect-openrouter", "登录");
+    setText("#ns-connect-openrouter", "");
     // The "no key yet" help box.
     const help = app.querySelector(".ns-key-help");
     if (help) {
@@ -241,18 +253,18 @@ export class AssistantMount {
     manage(".ns-openrouter-key", "管理登录 ↗", "可以取消登录。");
     manage(".ns-otari-key", "管理登录 ↗", "可以取消登录。");
     // Advanced settings: students can ignore these.
-    setText(".ns-settings-advanced > summary", "更多设置（一般不用管）");
-    labelText(app.querySelector("#ns-profile-name"), "名字（可不填）");
+    setText(".ns-settings-advanced > summary", "");
+    labelText(app.querySelector("#ns-profile-name"), "");
     const profileName = app.querySelector("#ns-profile-name");
-    if (profileName) profileName.placeholder = "例如：Google AI Studio";
-    labelText(app.querySelector("#ns-model"), "用哪个 AI（可不填）");
+    if (profileName) profileName.placeholder = "";
+    labelText(app.querySelector("#ns-model"), "");
     const model = app.querySelector("#ns-model");
-    if (model) model.placeholder = "不用填，用网站选好的";
-    labelText(app.querySelector("#ns-router"), "网址（可不填）");
+    if (model) model.placeholder = "";
+    labelText(app.querySelector("#ns-router"), "");
     const router = app.querySelector("#ns-router");
     if (router) router.placeholder = "不用填";
-    setText("#ns-save-profile", "保存");
-    setText("#ns-delete-profile", "删除");
+    setText("#ns-save-profile", "");
+    setText("#ns-delete-profile", "");
     // Hints the runtime rewrites as the visitor types: keep them in plain words too.
     const plainHint = (el) => {
       if (!el || !el.textContent) return;

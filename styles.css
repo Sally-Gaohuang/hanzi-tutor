@@ -2733,3 +2733,21 @@ img {
   color: #fff;
   box-shadow: 0 4px 10px rgba(20, 102, 90, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
+
+/* Print/PDF: hidden login settings must never reappear on paper. */
+@media print {
+  #agent-app .ns-settings > summary,
+  #agent-app .ns-in-use,
+  #agent-app .ns-settings-body > label,
+  #agent-app .ns-key-help,
+  #agent-app .ns-openrouter-key,
+  #agent-app .ns-otari-key,
+  #agent-app #ns-apply,
+  #agent-app .ns-or,
+  #agent-app .ns-settings-advanced,
+  #agent-app #ns-profile-hint,
+  #agent-app #ns-connect-openrouter,
+  #agent-app .ns-start-actions + .ns-hint {
+    display: none !important;
+  }
+}
