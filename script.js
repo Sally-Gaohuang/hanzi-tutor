@@ -1295,7 +1295,7 @@ function renderLearnCards(parent, familyId) {
     const card = element("div", undefined, "card workshop-learn-card");
     card.append(element("div", "刨", "big-char"));
     card.append(element("p", "páo"));
-    card.append(element("p", "本关不学，放到马家族关卡"));
+    card.append(element("p", "档案馆里放到马家族学（竞速按声旁包出现）"));
     card.append(element("p", WORKSHOP_LEARN_NOTE["刨"]));
     parent.append(card);
   }
@@ -1473,10 +1473,12 @@ function renderWorkshopP2(view) {
       TEXT.P2.UNLOCK_COUNT.replace("X", String(count)).replace("14", "15"),
     ),
   );
-  renderRadicalRows(view, workshopGame.gallery());
+  // Families first: the next family must be visible without scrolling past
+  // all 15 radical rows, or players think they are stuck at 包.
   renderFamilyCards(view, 1, (familyId) =>
     showWorkshop("P3", { family: familyId }),
   );
+  renderRadicalRows(view, workshopGame.gallery());
   const bottom = element("div", undefined, "workshop-bottom-row");
   bottom.append(
     wsButton(
@@ -1557,6 +1559,16 @@ function renderWorkshopP3(view) {
   renderRadicalRows(view, familyRadicalEntries);
   renderLearnCards(view, familyId);
   renderLevelCards(view, 1, familyId);
+  const nextFamily = FAMILY_ORDER[FAMILY_ORDER.indexOf(familyId) + 1];
+  if (nextFamily && workshopGame.familyUnlocked(1, nextFamily)) {
+    view.append(
+      wsButton(
+        `去${nextFamily}家族 →`,
+        () => showWorkshop("P3", { family: nextFamily }),
+        "workshop-btn-primary",
+      ),
+    );
+  }
   view.append(
     wsButton(TEXT.P3.BTN_BACK_FAMILY_OVERVIEW, () => showWorkshop("P2")),
   );
@@ -1737,6 +1749,22 @@ function renderWorkshopP5(view) {
       ),
     );
   } else if (result.nextLevel) {
+    const nextFamily =
+      FAMILY_ORDER[FAMILY_ORDER.indexOf(result.family) + 1];
+    if (
+      nextFamily &&
+      result.difficulty === "easy" &&
+      workshopGame.familyUnlocked(result.stage, nextFamily)
+    ) {
+      view.append(element("p", `🎉 ${nextFamily}家族已解锁！`));
+      view.append(
+        wsButton(
+          `去${nextFamily}家族 →`,
+          () => startWorkshopLevel(result.stage, nextFamily, "easy"),
+          "workshop-btn-primary",
+        ),
+      );
+    }
     view.append(
       wsButton(
         TEXT.P5.BTN_NEXT_LEVEL,

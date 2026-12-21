@@ -31,7 +31,7 @@ globalThis.document = StubDocument.fromHtml(
 );
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js");
+const { App } = await import("../script.js?v=20261221e"); // same URL site-actions.js imports
 
 after(() => {
   App.page.stopRaceTimer();
@@ -302,6 +302,10 @@ test("page flow: a full stage-1 easy level plays through to 3 stars", () => {
   assert.equal(state.stage1["包"].easy.completed, true);
   assert.equal(state.unlockedRadicals.includes("氵"), true);
   assert.match(viewText(), /结算/);
+  // Regression (21 Dec): passing 包 easy must visibly offer the next family,
+  // or players feel stuck at 包 (下一关 alone goes to 包 normal).
+  assert.match(viewText(), /青家族已解锁/);
+  assert.match(viewText(), /去青家族/);
   assert.match(viewText(), /恭喜！本关拿到三星！/);
   assert.match(
     document.getElementById("workshop-topinfo").textContent,

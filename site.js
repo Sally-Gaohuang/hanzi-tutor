@@ -138,6 +138,25 @@ export class AssistantMount {
     if (!AssistantMount.needsKey) {
       document.querySelector(".assistant-setup")?.setAttribute("hidden", "");
     }
+    // Framed page (embedded on possiblehanzi.com): the runtime renders no
+    // login button at all there, because sign-in needs its own tab. Offer one
+    // tap out to this page in a new tab, where Google sign-in works, so
+    // "登录一次" never sits above nothing to tap.
+    if (AssistantMount.needsKey && window.top !== window.self
+        && !document.querySelector(".assistant-open-own-tab")) {
+      const setup = document.querySelector(".assistant-setup");
+      if (setup) {
+        const link = document.createElement("a");
+        link.className = "assistant-open-own-tab";
+        link.href = window.location.href.split("#")[0];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "打开游戏，用 Google 账号登录";
+        const privacy = setup.querySelector(".assistant-privacy");
+        if (privacy) privacy.before(link);
+        else setup.append(link);
+      }
+    }
     const setText = (selector, text) => {
       const el = app.querySelector(selector);
       if (el) el.textContent = text;

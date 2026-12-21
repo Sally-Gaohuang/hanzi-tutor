@@ -58,7 +58,7 @@ export const WORKSHOP_DATA = {
         {
           "char": "刨",
           "example": "刨子",
-          "note": "本关不学，放到马家族关卡；刨另有读音 bào，本游戏只教 páo",
+          "note": "档案馆本关不学，放到马家族关卡；竞速按声旁包出现。刨另有读音 bào，本游戏只教 páo",
           "phonetic": "包",
           "pinyin": "páo",
           "radical": "刂",

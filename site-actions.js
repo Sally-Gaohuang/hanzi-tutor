@@ -7,9 +7,11 @@
 // answer change the quiz, so they are writes. Every operation refuses bad input by
 // returning {ok: false, reason, field} and changes nothing; it throws only on
 // unexpected failures. Operations do not move focus.
-// Import the page script by the same URL the page uses (no ?v= query), or the actions
-// get a second, separate copy of the page state.
-import { App } from "./script.js";
+// Import the page script by the EXACT same URL the page uses (including the
+// ?v= cache-busting query in index.html), or the browser executes script.js
+// twice: every click handler registers twice, so toggles open-then-close in
+// one click and progression handlers fight each other. Bump both together.
+import { App } from "./script.js?v=20261221e";
 import { characterIds } from "./bank.js";
 
 export const CHARACTER_IDS = characterIds();

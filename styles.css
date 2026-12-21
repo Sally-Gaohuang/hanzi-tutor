@@ -448,6 +448,23 @@ button {
 .assistant-setup-plain strong {
   color: #14665a;
 }
+/* Framed page only: one tap out to the game's own tab to sign in. */
+.assistant-open-own-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 16px;
+  border: 1px solid #0e4d43;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(20, 102, 90, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
 .assistant-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
