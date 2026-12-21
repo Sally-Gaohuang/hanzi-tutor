@@ -2707,6 +2707,7 @@ img {
 #agent-app .ns-or,
 #agent-app .ns-settings-advanced,
 #agent-app #ns-profile-hint,
+#agent-app #ns-connect-openrouter,
 #agent-app .ns-start-actions + .ns-hint {
   display: none !important;
 }
@@ -2731,9 +2732,4 @@ img {
   background: linear-gradient(180deg, #2f9d8c, #14665a);
   color: #fff;
   box-shadow: 0 4px 10px rgba(20, 102, 90, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-}
-/* Framed pages cannot run login; only then show the paste path. */
-#agent-app.assistant-paste-fallback .ns-settings-body > label:has(#ns-key),
-#agent-app.assistant-paste-fallback #ns-apply {
-  display: block !important;
 }
