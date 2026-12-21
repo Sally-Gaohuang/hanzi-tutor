@@ -95,19 +95,19 @@ export class AssistantMount {
       return "连不上 AI，检查网络后再试一次。";
     }
     if (/sign-in|sign in|access_denied|not finished/i.test(t)) {
-      return "还没有连上 AI。点下面的「一键连接」，或者粘贴钥匙后点「保存并开始」。";
+      return "还没有连上 AI。点下面的登录按钮，连上就能问了。";
     }
     if (/connected to (otari|openrouter)/i.test(t)) {
       return "连上了！现在可以直接打字问汉字老师了。";
     }
     if (/api key is ready|model is ready/i.test(t)) {
-      return "快好了，点「保存并开始」就能问了。";
+      return "快好了，登录连上就能问了。";
     }
     if (/needs a model|model name|not published by this upstream/i.test(t)) {
       return "还差一步设置。在下面重新连一次 AI 就能继续问。";
     }
     if (/to start,|api key required|add an ai provider/i.test(t)) {
-      return "先连上 AI：点下面的「一键连接」，或者选一个服务拿到钥匙，粘贴后点「保存并开始」。";
+      return "先连上 AI：点下面的登录按钮，登录一次就能问了。";
     }
     return "出了点小问题，再试一次；还不行就重新连一次 AI。";
   }
@@ -119,6 +119,16 @@ export class AssistantMount {
   static plainWords() {
     const app = document.querySelector("#agent-app");
     if (!app) return;
+    // Login-only connection: the runtime settings stay behind the scenes.
+    // Only the two login buttons show; if neither can run here (framed page),
+    // fall back to the paste path so the assistant is never a dead end.
+    app.querySelector(".ns-settings")?.setAttribute("open", "");
+    if (!app.querySelector("#ns-connect-otari, #ns-connect-openrouter")) {
+      app.classList.add("assistant-paste-fallback");
+    }
+    if (!AssistantMount.needsKey) {
+      document.querySelector(".assistant-setup")?.setAttribute("hidden", "");
+    }
     const setText = (selector, text) => {
       const el = app.querySelector(selector);
       if (el) el.textContent = text;
@@ -196,8 +206,8 @@ export class AssistantMount {
     const keyInput = app.querySelector("#ns-key");
     if (keyInput) keyInput.placeholder = "把钥匙粘贴到这里";
     setText("#ns-apply", "保存并开始");
-    setText("#ns-connect-otari", "用 Otari 一键连接");
-    setText("#ns-connect-openrouter", "用 OpenRouter 一键连接");
+    setText("#ns-connect-otari", "用 Google 账号登录连接");
+    setText("#ns-connect-openrouter", "用 OpenRouter 账号连接");
     // The "no key yet" help box.
     const help = app.querySelector(".ns-key-help");
     if (help) {
@@ -217,9 +227,9 @@ export class AssistantMount {
     // One-click connect explanations under the buttons.
     app.querySelectorAll(".ns-start-actions + .ns-hint, .ns-settings-body > .ns-hint").forEach((hint) => {
       if (hint.textContent.startsWith("Connect with Otari")) {
-        hint.textContent = "用 Otari 一键连接：登录 otari.ai，点同意就好，不用复制钥匙。花多少钱、什么时候到期，你自己定。";
+        hint.textContent = "点开后用 Google（或邮箱）登录，点同意就好。";
       } else if (hint.textContent.startsWith("Connect with OpenRouter")) {
-        hint.textContent = "用 OpenRouter 一键连接：登录后点同意就好，不用复制钥匙。用的是免费的，每天有次数限制。";
+        hint.textContent = "用 OpenRouter 账号登录，点同意就好。免费的，每天有次数限制。";
       }
     });
     // Manage-key links.
@@ -253,7 +263,7 @@ export class AssistantMount {
       if (/API key is required/.test(t)) el.textContent = "还没有钥匙。先把钥匙粘贴到上面。";
       else if (/^Saved setup/.test(t)) el.textContent = "保存好了。";
       else if (/Saved setups are kept/.test(t)) el.textContent = "保存的钥匙只存在这个浏览器里。";
-      else if (/To start,/.test(t)) el.textContent = "先连上 AI：点上面的「一键连接」，或者选一个服务拿到钥匙，粘贴后点「保存并开始」。";
+      else if (/To start,/.test(t)) el.textContent = "先连上 AI：点上面的登录按钮，登录一次就能问了。";
       else if (/MOCK|mock|router|Provider URL|passes your key|sends your key/.test(t)) el.textContent = "钥匙只存在你的浏览器里，问题会直接发给你选的 AI 服务。";
       else if (/Deleted setup/.test(t)) el.textContent = "删掉了。";
       else if (/Connected to|sign-in|not published|needs a model|is ready\. Select/.test(t)) el.textContent = AssistantMount.friendlyError(t);
