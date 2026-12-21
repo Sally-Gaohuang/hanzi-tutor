@@ -15,6 +15,7 @@ test("errors are distinguished, plain, and actionable", () => {
   const cases = [
     ['LLM HTTP 401: {"detail":"Invalid API key"}', "auth"],
     ["LLM HTTP 429: rate limit exceeded", "quota"],
+    ['LLM HTTP 402: {"error":{"code":"insufficient_funds"}}', "balance"],
     ["TypeError: Failed to fetch", "network"],
     ["LLM HTTP 503: Service Unavailable", "server"],
     ["LLM HTTP 500: internal server error", "server"],

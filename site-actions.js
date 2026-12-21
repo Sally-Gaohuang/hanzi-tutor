@@ -11,8 +11,9 @@
 // ?v= cache-busting query in index.html), or the browser executes script.js
 // twice: every click handler registers twice, so toggles open-then-close in
 // one click and progression handlers fight each other. Bump both together.
-import { App } from "./script.js?v=20261221h";
-import { characterIds } from "./bank.js?v=20261221h";
+import { App } from "./script.js?v=20261221j";
+import { characterIds } from "./bank.js?v=20261221j";
+import { searchQa } from "./qa-data.js?v=20261221j";
 
 export const CHARACTER_IDS = characterIds();
 
@@ -31,6 +32,7 @@ class SiteActions {
    */
   static registerActions(actions) {
     actions.register(SiteActions.readStateAction());
+    actions.register(SiteActions.searchQaAction());
     actions.register(SiteActions.showCharacterAction());
     actions.register(SiteActions.startQuizAction());
     actions.register(SiteActions.submitAnswerAction());
@@ -44,6 +46,31 @@ class SiteActions {
     actions.register(SiteActions.spinWheelAction());
     actions.register(SiteActions.submitWorkshopAnswerAction());
     actions.register(SiteActions.submitWorkshopBuildAction());
+  }
+
+
+  /**
+   * Describe the read action that searches the prebuilt 汉字问答 bank.
+   * Answers are written in advance; this never calls a live service.
+   */
+  static searchQaAction() {
+    return {
+      name: "search_qa",
+      description: "Search the 汉字问答 bank, only when the visitor asks. Keyword e.g. 包； optional category. Returns pre-written answers.",
+      readOnly: true,
+      inputSchema: {
+        type: "object",
+        properties: {
+          keyword: { type: "string" },
+          category: { type: "string" },
+        },
+        additionalProperties: false,
+      },
+      execute: async (args) => {
+        const results = searchQa(args?.keyword || "", args?.category || "全部");
+        return { ok: true, count: results.length, results: results.slice(0, 10) };
+      },
+    };
   }
 
   /**

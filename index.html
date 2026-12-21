@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>偏旁密码 · 形声字工坊 — Hanzi Tutor</title>
-  <link rel="stylesheet" href="styles.css?v=20261221h">
+  <link rel="stylesheet" href="styles.css?v=20261221j">
 </head>
 <body>
   <main>
@@ -35,12 +35,12 @@
       <div id="home-help" class="home-panel" hidden>
         <h2>怎么玩</h2>
         <p>《偏旁密码 · 形声字工坊》分三关递进：① 偏旁档案馆——认识偏旁，答题解锁；② 声旁转盘——转动偏旁，和声旁拼出新字；③ 造字工坊——60 秒限时造字。每答对一个汉字，就能把它的字卡收入「我的字卡集」。拼字竞速是 30 秒拼 5 个字的计时游戏。免费，无需注册，进度存在这个浏览器里。</p>
-        <p>Play <strong>偏旁密码 · 形声字工坊</strong>: 27 characters in five sound families, three stages from the radical archive to the character workshop, climbing easy to hard — every correct answer earns a character card for your collection. You can also browse 31 character cards (pinyin, meaning, example words), take a 5-question quiz, or play the radical race: build 5 characters from their parts against the clock. You can also ask the tutor to quiz you or start a game.</p>
+        <p>Play <strong>偏旁密码 · 形声字工坊</strong>: 27 characters in five sound families, three stages from the radical archive to the character workshop, climbing easy to hard — every correct answer earns a character card for your collection. You can also browse 31 character cards (pinyin, meaning, example words), take a 5-question quiz, or play the radical race: build 5 characters from their parts against the clock. You can also browse the 汉字问答 question bank — answers are written in advance, no sign-in needed.</p>
       </div>
       <div id="home-menu" class="home-panel home-menu" hidden>
         <button id="menu-learn" type="button">字卡学习</button>
         <button id="menu-quiz" type="button">小测验</button>
-        <button id="menu-assistant" type="button">AI 助教</button>
+        <button id="menu-assistant" type="button">汉字问答</button>
       </div>
     </header>
 
@@ -66,7 +66,7 @@
       <h2>拼字竞速 Radical Race</h2>
       <p><button id="race-sound-toggle" type="button" aria-pressed="true">🔊 声音：开</button></p>
       <p class="race-intro">Build 5 characters from their parts — 30 seconds a round. Tap the tiles in the right order. Free, no sign-up, no key needed.</p>
-      <p id="race-status">No race yet. Start one below, or ask the tutor to start a race.</p>
+      <p id="race-status">No race yet. Start one below.</p>
       <p id="race-clue"></p>
       <p id="race-timer"></p>
       <div id="race-tray" class="tray" role="group" aria-label="Component tiles"></div>
@@ -111,7 +111,7 @@
 
     <section id="quiz" aria-label="小测验" hidden>
       <h2>小测验 <span class="quiz-en">Quiz</span></h2>
-      <p id="quiz-status">还没开始。点下面开始，或让汉字老师考你。</p>
+      <p id="quiz-status">还没开始。点下面开始小测验。</p>
       <p id="quiz-question"></p>
       <p id="quiz-feedback" role="status" aria-live="polite" hidden></p>
       <div id="quiz-options" class="options"></div>
@@ -121,37 +121,22 @@
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading" hidden>
       <header class="assistant-hero">
-        <div class="assistant-seal" aria-hidden="true">师</div>
-        <h2 id="assistant-heading">AI 助教 · 汉字老师</h2>
-        <p class="assistant-en">Ask the Tutor</p>
-        <p class="assistant-intro">问我汉字的问题，我陪你<strong>闯关、拼字竞速</strong>，还能<strong>出题考你、批改答案</strong>，帮你查成语。</p>
-        <p id="assistant-status" class="assistant-status" role="status">老师正在准备…</p>
+        <div class="assistant-seal" aria-hidden="true">问</div>
+        <h2 id="assistant-heading">汉字问答</h2>
+        <p class="assistant-en">Questions &amp; Answers</p>
+        <p class="assistant-intro">答案都提前写好了，<strong>不用登录、不用等</strong>。选一个分类，或打一个字、一个词找问题，点问题看答案。</p>
       </header>
-      <div class="assistant-chips" aria-label="试试这样问">
-        <button class="assistant-chip" type="button">跑和抱为什么都有「包」？</button>
-        <button class="assistant-chip" type="button">考我五个字</button>
-        <button class="assistant-chip" type="button">开始拼字竞速</button>
-        <button class="assistant-chip" type="button">「画蛇添足」是什么意思？</button>
+      <div class="qa-search-row">
+        <label class="qa-search-label" for="qa-search">找问题</label>
+        <input id="qa-search" data-agent-check="input" type="search" placeholder="打一个字或词，比如：包" autocomplete="off">
       </div>
-      <div id="agent-app">
-        <div class="assistant-chatcard">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <p class="assistant-actions-line">老师能直接帮你开游戏、出题、批改</p>
-        </div>
-        <section class="assistant-setup" aria-label="连上 AI">
-          <h3>连上 AI</h3>
-          <p class="assistant-setup-plain">登录一次，就能问汉字老师。游戏本身不用登录、免费玩。</p>
-          <div data-ns-slot="settings"></div>
-          <p class="assistant-privacy">放心：用你自己的账号登录，老师永远不会问你要密码。</p>
-        </section>
+      <div id="qa-categories" class="qa-categories" aria-label="问题分类"></div>
+      <p id="qa-count" class="qa-count" role="status"></p>
+      <div id="qa-list" class="qa-list"></div>
+    </section>
       </div>
     </section>
   </main>
-  <script type="module" src="script.js?v=20261221h"></script>
-  <script type="module" src="site.js?v=20261221h"></script>
+  <script type="module" src="script.js?v=20261221j"></script>
 </body>
 </html>

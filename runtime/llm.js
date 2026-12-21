@@ -1,8 +1,8 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
 
-import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261221h";
-import { ProviderError } from "./provider-error.js?v=20261221h";
+import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261221j";
+import { ProviderError } from "./provider-error.js?v=20261221j";
 
 // Temporary failures worth one or two quiet retries: the network dropped,
 // or the service is briefly unavailable. Auth/quota errors never retry —
@@ -12,7 +12,7 @@ export const RETRY_DELAYS_MS = [600, 1500];
 
 export function isRetryableFailure(error) {
   const t = String(error?.message || error || "");
-  if (/401|403|429|invalid api key|unauthorized|quota/i.test(t)) return false;
+  if (/401|402|403|429|invalid api key|unauthorized|quota|insufficient_funds/i.test(t)) return false;
   if (/HTTP (502|503|504)\b/.test(t)) return true;
   return /failed to fetch|fetch failed|networkerror|load failed|network|timeout|timed out|LLM_NETWORK_ERROR/i.test(t)
     || error?.code === "LLM_NETWORK_ERROR";

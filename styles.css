@@ -2838,3 +2838,19 @@ img {
   font-weight: 800;
   cursor: pointer;
 }
+
+/* 汉字问答 — prebuilt Q&A bank, teal/gold */
+.qa-search-row { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.8rem; }
+.qa-search-label { font-weight: 700; color: #14665a; white-space: nowrap; }
+#qa-search { flex: 1; padding: 0.7rem 1rem; border: 2px solid #14665a; border-radius: 999px; font-size: 1rem; background: #fffdf5; color: #2f2a1a; }
+#qa-search:focus { outline: 3px solid #e8c766; outline-offset: 1px; }
+.qa-categories { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem; }
+.qa-chip { padding: 0.45rem 1rem; border: 2px solid #14665a; border-radius: 999px; background: #fffdf5; color: #14665a; font-weight: 700; cursor: pointer; }
+.qa-chip-active { background: #14665a; color: #fff; border-color: #c9a227; }
+.qa-count { color: #6b6250; margin: 0.4rem 0 0.8rem; }
+.qa-list { display: grid; gap: 0.7rem; }
+.qa-card { background: #fff; border: 1px solid #bfe3dd; border-left: 5px solid #c9a227; border-radius: 14px; padding: 0.8rem 1rem; }
+.qa-question { display: flex; justify-content: space-between; gap: 1rem; width: 100%; background: none; border: none; padding: 0; font-size: 1.05rem; font-weight: 700; color: #0e3b39; text-align: left; cursor: pointer; }
+.qa-arrow { color: #c9a227; }
+.qa-hints { color: #6b6250; font-size: 0.85rem; margin: 0.35rem 0 0; }
+.qa-answer { margin: 0.7rem 0 0; padding-top: 0.7rem; border-top: 1px dashed #bfe3dd; line-height: 1.7; color: #2f2a1a; }

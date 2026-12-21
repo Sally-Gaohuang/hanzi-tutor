@@ -20,7 +20,7 @@ globalThis.document = StubDocument.fromHtml(
   `${BASE}/`,
 );
 globalThis.Option = StubOption;
-const { App, shareImageData } = await import("../script.js?v=20261221h");
+const { App, shareImageData } = await import("../script.js?v=20261221j");
 
 after(() => {
   App.page.stopRaceTimer();

@@ -1,5 +1,5 @@
 // Mounts the assistant inside the existing page. Load it with:
-//   <script type="module" src="site.js?v=20261221h"></script>
+//   <script type="module" src="site.js?v=20261221j"></script>
 // The page needs the mount markup from assistant-section.html.
 // This site has no irreversible action, so DIALOGS is empty and review() sends every
 // action to the runtime's own dialog, including partner calls.
@@ -33,10 +33,10 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
-      const { boot } = await import("./runtime/index.js?v=20261221h");
+      const { boot } = await import("./runtime/index.js?v=20261221j");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
-        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261221h", siteBase).href,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261221j", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
@@ -106,6 +106,9 @@ export class AssistantMount {
     if (/401|403|invalid api key|incorrect api key|unauthorized|authentication|invalid.*key|key.*invalid|sign-in (failed|was not finished)|access_denied/i.test(t)) {
       return { kind: "auth", message: "登录过期了。点「重新登录」，登录一次就能继续问。" };
     }
+    if (/402|insufficient_funds|insufficient funds|payment required|no balance|balance is (zero|empty)|out of (credit|funds)/i.test(t)) {
+      return { kind: "balance", message: "这个账号没有余额了，所以老师暂时答不了。游戏本身免费，照常玩；想问老师，账号里需要有余额。" };
+    }
     if (/429|rate.?limit|too many requests|quota|insufficient.*(credit|balance|quota)/i.test(t)) {
       return { kind: "quota", message: "问得太快了，或者今天的免费次数用完了。等一会儿再试。" };
     }
@@ -133,6 +136,7 @@ export class AssistantMount {
     "verified": { top: "老师准备好了，可以开始问了", badge: "可以开始问了" },
     "auth-failed": { top: "登录过期了，重新登录一次", badge: "登录过期了" },
     "unavailable": { top: "AI 暂时连不上，等一会儿再问", badge: "暂时连不上" },
+    "no-balance": { top: "这个账号没有余额了，老师暂时答不了", badge: "账号没有余额" },
   };
 
   static connectionState = "needs-login";
@@ -175,14 +179,16 @@ export class AssistantMount {
       if (ev.status === "error") {
         console.error("AI connection error (raw):", ev.error);
         const { kind } = AssistantMount.classifyError(ev.error);
-        if (kind === "auth" || kind === "setup") {
+        if (kind === "balance") {
+          AssistantMount.setConnectionState("no-balance");
+        } else if (kind === "auth" || kind === "setup") {
           AssistantMount.setConnectionState("auth-failed");
         } else if (AssistantMount.connectionState !== "verified") {
           AssistantMount.setConnectionState("unavailable");
         }
         // Even after a verified session, surface the failure kind in status
         // without claiming the login is gone.
-        if (kind !== "auth" && kind !== "setup"
+        if (kind !== "auth" && kind !== "setup" && kind !== "balance"
             && AssistantMount.connectionState === "verified") {
           const status = document.querySelector("#assistant-status");
           if (status) status.textContent = AssistantMount.classifyError(ev.error).message;
