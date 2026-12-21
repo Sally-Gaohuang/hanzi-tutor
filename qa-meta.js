@@ -13,7 +13,7 @@ const F = {
 // extra {poly, idiom, antonym, tip}
 const ROWS = [
 ["泡","包","pào","氵","三点水","和水有关","左右结构",8,"水里的气泡；用水浸","bubble; to soak",
- [["水泡","shuǐpào","bubble"],["泡泡","pàopao","bubbles"],["泡沫","pàomò","foam"],["气泡","qìpào","air bubble"]],
+ [["水泡","shuǐpào","blister (on skin); bubble (in water)"],["泡泡","pàopao","bubbles"],["泡沫","pàomò","foam"],["气泡","qìpào","air bubble"]],
  ["手上起了一个小水泡。","肥皂水里有很多泡泡。"],{}],
 ["抱","包","bào","扌","提手旁","和手的动作有关","左右结构",8,"用手臂围住","to hug; to hold in arms",
  [["拥抱","yōngbào","to hug"],["抱抱","bàobao","a hug"],["怀抱","huáibào","embrace"],["抱住","bàozhù","to hold tight"]],
@@ -55,7 +55,7 @@ const ROWS = [
 ["晓","尧","xiǎo","日","日字旁","太阳、光亮、时间","左右结构",10,"天刚亮；知道","dawn; to know",
  [["拂晓","fúxiǎo","dawn"],["知晓","zhīxiǎo","to know"],["晓得","xiǎode","to know"],["破晓","pòxiǎo","daybreak"]],
  ["拂晓时，天慢慢亮了。","这件事大家都知晓。"],{}],
-["饶","尧","ráo","饣","食字旁","食物、富足","左右结构",9,"富足；宽容放过","rich; to forgive",
+["饶","尧","ráo","饣","食字旁","和食物有关","左右结构",9,"富足；宽容放过","rich; to forgive",
  [["富饶","fùráo","rich; abundant"],["丰饶","fēngráo","fertile; abundant"],["饶命","ráomìng","spare my life"],["饶恕","ráoshù","to forgive"]],
  ["这片土地很富饶。","这片土地丰饶美丽。"],{}],
 ["绕","尧","rào","纟","绞丝旁","缠绕、绕来绕去，和丝线有关","左右结构",9,"围着转；弯过去","to wind; to go around",
@@ -64,7 +64,7 @@ const ROWS = [
 ["把","巴","bǎ","扌","提手旁","和手的动作有关","左右结构",7,"握住；量词（一把）","to hold; handle",
  [["把手","bǎshou","handle"],["把握","bǎwò","to grasp; confidence"],["一把","yì bǎ","a handful / one (umbrella)"],["把关","bǎguān","to guard a pass"]],
  ["请握住门把手。","我有把握完成作业。"],{}],
-["爬","巴","pá","爪","爪字头","手脚伏地移动","半包围结构",8,"手脚着地移动；攀登","to crawl; to climb",
+["爬","巴","pá","爪","爪","和爪子、手脚抓爬有关","半包围结构",8,"手脚着地移动；攀登","to crawl; to climb",
  [["爬山","páshān","to climb a mountain"],["爬行","páxíng","to crawl"],["爬树","páshù","to climb a tree"],["爬起来","pá qǐlai","to get up (from crawling)"]],
  ["我们周末去爬山。","小宝宝在地上爬行。"],{}],
 ["吧","巴","ba","口","口字旁","嘴巴、吃喝、发声","左右结构",7,"语气词（好吧、走吧）","particle (suggestion)",
@@ -88,7 +88,7 @@ const ROWS = [
 ["骂","马","mà","口（两个口）","双口","和嘴巴、说话有关","上下结构",9,"用难听的话责备人","to scold; to curse",
  [["骂人","màrén","to scold someone"],["责骂","zémà","to rebuke"],["咒骂","zhòumà","to curse"]],
  ["不要骂人，要好好说话。","他做错了事，被老师责骂。"],{antonym:"骂和夸、表扬相对"}],
-["码","马","mǎ","石","石字旁","石头","左右结构",8,"号码；码头","code; number; wharf",
+["码","马","mǎ","石","石字旁","和石头有关","左右结构",8,"号码；码头","code; number; wharf",
  [["码头","mǎtóu","wharf; dock"],["号码","hàomǎ","number"],["密码","mìmǎ","password"],["码字","mǎzì","to type words"]],
  ["船停在码头边。","请写下你的电话号码。"],{}],
 ["蚂","马","mǎ","虫","虫字旁","虫子、小动物","左右结构",9,"蚂蚁的蚂","ant (in 蚂蚁)",
@@ -99,6 +99,57 @@ const ROWS = [
  [["玛瑙","mǎnǎo","agate"]],
  ["玛瑙是一种漂亮的石头。","她戴着玛瑙手链。"],{bound:true}],
 ];
+
+
+// Word-context sense of the char in words[0] (D8): meaning/English follow
+// the word, not a merged dictionary gloss. 泡 in 水泡 = blister on skin,
+// bubble in water — kept separate.
+const SENSE = {
+  "泡":"指皮肤上起的小包（英文 blister）；在水里时才指气泡（bubble），要看上下文分开记",
+  "抱":"用手臂围住、搂住",
+  "跑":"两脚快速向前移动",
+  "炮":"发射炮弹的武器",
+  "袍":"长衣服",
+  "刨":"用手或工具挖",
+  "请":"有礼貌地发问",
+  "晴":"天气好、有太阳",
+  "情":"心里的感受、心情",
+  "清":"干净、透明",
+  "睛":"眼睛，要和「眼」合起来记",
+  "蜻":"蜻蜓的「蜻」，要和「蜓」合起来记",
+  "浇":"把水洒到花草上",
+  "晓":"天刚亮的时候",
+  "饶":"物产多、富足（「饶恕」里是宽容放过，是另一个意思）",
+  "绕":"围着转、环绕",
+  "把":"握住、抓住",
+  "爬":"手脚着地移动、攀登",
+  "吧":"句尾语气词，表示答应或提议，没有实在意思",
+  "爸":"父亲",
+  "耙":"农具耙子，读 pá",
+  "吗":"句尾疑问语气词，没有实在意思",
+  "妈":"母亲",
+  "骂":"用难听的话责备人",
+  "码":"船停靠的地方（「号码」里是数字编号，是另一个意思）",
+  "蚂":"蚂蚁的「蚂」，要和「蚁」合起来记",
+  "玛":"玛瑙的「玛」，要和「瑙」合起来记",
+};
+// Polyphonic G4: reading tied to the word, not just "don't read as phonetic".
+const G4 = {
+  "炮":"在「大炮、鞭炮」里读 pào；不要读成 páo（páo 是「炮制中药」的读法），也不要读成声旁「包」的 bāo",
+  "刨":"在「刨土」里读 páo；不要读成 bào（bào 是「刨子」的读法）",
+  "吧":"在句尾「好吧、走吧」里读轻声 ba；不要读成 bā（bā 是「酒吧」的读法）",
+  "耙":"在「耙子」里读 pá（pázi）；不要读成 bà（bà 是动词「耙地」的读法），也不要读成声旁「巴」的 bā",
+  "吗":"在句尾「好吗」里读轻声 ma；不要读成 má（má 是「干吗」的读法）",
+  "蚂":"在「蚂蚁」里读 mǎ；不要读成 mà（mà 是「蚂蚱」的读法）",
+};
+// Radical-hint vs char/word meaning link notes (D9/D10) where they differ.
+const LINK = {
+  "饶":"食字旁只提示和食物有关；「饶」在「富饶」里是物产多、富足，在「饶恕」里是宽容放过，意思要看词语，不能把偏旁的意思当成字的意思",
+  "码":"石字旁提示和石头有关（码头原是石砌的台阶）；「码」在「码头」里指停船的地方，在「号码」里指数字编号，后一个意思不能只靠石字旁猜，要放在词里记",
+  "晓":"日字旁提示和太阳、时间有关；「晓」在「拂晓」里指天刚亮，在「知晓」里指知道，要看词语分开记",
+  "情":"竖心旁提示和心情、感受有关；「情」在「心情」里指感受，在「事情」里指事情的情况，要看词语分开记",
+  "把":"提手旁提示和手的动作有关；「把」在「把手」里指握住的地方，在「一把」里是量词，要看词语分开记",
+};
 
 const TONE_MARKS = { "ā":1,"á":2,"ǎ":3,"à":4,"ē":1,"é":2,"ě":3,"è":4,"ī":1,"í":2,"ǐ":3,"ì":4,
   "ō":1,"ó":2,"ǒ":3,"ò":4,"ū":1,"ú":2,"ǔ":3,"ù":4,"ǖ":1,"ǘ":2,"ǚ":3,"ǜ":4 };
@@ -130,8 +181,8 @@ export const CHAR_META = ROWS.map(([char, family, pinyin, radical, radicalName, 
     phoneticPinyin: F[phonetic], structure, strokes, meaningZh, meaningEn,
     words: words.map(([w, p, en]) => ({ w, p, en })), sentences,
     poly: extra.poly || null, idiom: extra.idiom || null, antonym: extra.antonym || null,
-    particle: !!extra.particle, bound: !!extra.bound, radicalStrokes: RADICAL_STROKES[radical],
-    tip: extra.tip || `记字方法（口诀）：${radicalName}想意思，${phonetic}字想读音——「${char}」${radicalMeaning}，读 ${pinyin}。`,
+    particle: !!extra.particle, bound: !!extra.bound, sense: extra.sense || SENSE[char], g4: extra.g4 || G4[char] || null, link: extra.link || LINK[char] || null, radicalStrokes: RADICAL_STROKES[radical],
+    tip: extra.tip || `记字方法（口诀）：${radicalName}给意思线索，「${phonetic}」给读音线索——「${char}」读 ${pinyin}，先记组词「${words[0][0]}」。`,
   };
 });
 export const FAMILIES_META = Object.keys(F).map((name) => ({

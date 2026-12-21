@@ -31,7 +31,7 @@ globalThis.document = StubDocument.fromHtml(
 );
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js?v=20261222a"); // same URL site-actions.js imports
+const { App } = await import("../script.js?v=20261222b"); // same URL site-actions.js imports
 
 after(() => {
   App.page.stopRaceTimer();

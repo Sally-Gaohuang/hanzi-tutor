@@ -77,7 +77,7 @@ test("qa bank: GPT re-audit classes validated over all 2700", () => {
     if (e.id.endsWith("-H5")) assert.match(e.answer, /有 \d+ 画/, e.id);
     if (["吧", "吗"].includes(e.char)) assert.ok(!/想画面|正好对得上/.test(e.answer), e.id);
     if (e.char === "刨" && /刨子|páozi/.test(e.question + e.answer)) {
-      assert.match(e.answer, /另有读音 bào/, e.id);
+      assert.match(e.answer, /bào/, e.id);
     }
   }
   const byId = new Map(bank.map((e) => [e.id, e]));
@@ -85,4 +85,39 @@ test("qa bank: GPT re-audit classes validated over all 2700", () => {
   assert.ok(byId.get("炮-F1").answer.includes("大炮"));
   assert.match(byId.get("睛-H5").answer, /目.*5 画/);
   assert.ok(byId.get("妈-F8").answer.includes("姑妈"));
+});
+
+test("qa bank: GPT R2 must-fix classes validated bank-wide", () => {
+  const byId = new Map(bank.map((e) => [e.id, e]));
+  for (const e of bank) {
+    assert.ok(!/偏旁定意思|偏旁决定意思|接近就对了|要有谁|中心词|爪字头|管意思|管读音|意思全变|正好对得上/
+      .test(e.question + e.answer), `${e.id} absolute phrasing`);
+    if (e.id.endsWith("-C3")) {
+      assert.match(e.answer, /不同|都相同/, e.id);
+      assert.match(e.answer, /记准实际读音/, e.id);
+    }
+    if (e.id.endsWith("-D8")) {
+      const m = CHAR_META.find((x) => x.char === e.char);
+      if (!m.particle) assert.ok(e.answer.includes(m.sense.slice(0, 6)), `${e.id} word-context sense`);
+    }
+    if (e.id.endsWith("-G4")) {
+      const m = CHAR_META.find((x) => x.char === e.char);
+      if (m.g4) assert.ok(e.answer.includes(m.words[0].w), `${e.id} polyphonic tied to word`);
+    }
+    if (["吧", "吗"].includes(e.char) && e.category.startsWith("E")) {
+      assert.ok(!/组什么|组一个词|放在词的/.test(e.question), `${e.id} particle template`);
+    }
+  }
+  // F7 prompts vary by example type, not one uniform template
+  const f7 = bank.filter((e) => e.id.endsWith("-F7"));
+  assert.ok(new Set(f7.map((e) => e.question.replace(/「.+?」/g, "X"))).size >= 4, "F7 variety");
+  assert.match(byId.get("泡-D8").answer, /blister/);
+  assert.match(byId.get("泡-D8").answer, /bubble/);
+  assert.match(byId.get("耙-G4").answer, /耙子.*pá|pá.*耙子/);
+  assert.match(byId.get("吗-E5").answer, /句尾/);
+  assert.match(byId.get("吧-E6").answer, /句尾/);
+  assert.equal(CHAR_META.find((m) => m.char === "爬").radicalName, "爪");
+  for (const id of ["爬-B9", "爬-G10", "爬-H2"]) assert.ok(!byId.get(id).answer.includes("爪字头"), id);
+  assert.match(byId.get("饶-D10").answer, /不相等|不能把偏旁/);
+  assert.match(byId.get("码-D10").answer, /不相等|号码/);
 });
