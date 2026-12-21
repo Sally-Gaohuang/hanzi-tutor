@@ -31,7 +31,7 @@ const BASE = "http://localhost:8080";
 globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.html", import.meta.url), "utf8"), `${BASE}/`);
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js?v=20261222c");
+const { App } = await import("../script.js?v=20261222d");
 
 after(() => {
   App.page.stopRaceTimer();

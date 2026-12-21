@@ -122,6 +122,7 @@ test("qa bank: GPT R2 must-fix classes validated bank-wide", () => {
   assert.match(byId.get("码-D10").answer, /不相等|号码/);
   // R3 final must-fix + template sweeps
   assert.match(byId.get("泡-F7").answer, /我手上的水泡很小/);
+  assert.match(byId.get("码-F7").answer, /码头边的船很大/);
   assert.ok(!/手脚着地/.test(byId.get("爬-F4").answer), "爬-F4 no crawl sense");
   assert.match(byId.get("爬-F4").answer, /登山/);
   for (const e of bank) {
