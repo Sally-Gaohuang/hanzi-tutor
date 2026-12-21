@@ -13,6 +13,10 @@ const mateList = (m) => mates(m).join("、");
 const wordsList = (m) => m.words.map((x) => `${x.w}（${x.p}）`).join("、");
 const otherRadicalMate = (m) =>
   CHAR_META.find((x) => x.char !== m.char && x.radical === m.radical) || null;
+const RADICAL_EXAMPLES = { "氵":"河、海、洗","扌":"打、拍、抱","足":"跑、跳、踢","火":"灯、烧、炮",
+ "衤":"裤、裙、袍","刂":"别、到、刨","讠":"说、话、请","日":"明、晴、晓","忄":"情、怕、快","目":"睛、眼、看",
+ "虫":"蜻、蚂、蜂","饣":"饭、饶、饱","纟":"绕、红、线","爪":"爬、爱","口":"吧、吗、唱","父":"爸、爷",
+ "耒":"耙、耕","女":"妈、姐、妹","口（两个口）":"骂","石":"码、砖","王":"玛、玩、球" };
 const samePlainMate = (m) =>
   CHAR_META.find((x) => x.char !== m.char && x.plain === m.plain) || null;
 
@@ -37,8 +41,10 @@ const CATEGORIES = [
 ]],
 ["B 偏旁部首", [
  (m)=>[`「${m.char}」的偏旁是什么？`,`「${m.char}」的偏旁是「${m.radical}」，叫${m.radicalName}，${m.radicalMeaning}。`,["偏旁"]],
- (m)=>[`「${m.radical}」（${m.radicalName}）是什么意思？`,`「${m.radicalName}」${m.radicalMeaning}。看到带「${m.radical}」的字，先想一想是不是和这方面有关。例子：「${m.char}」。`,["偏旁","意思"]],
- (m)=>[`为什么「${m.char}」带${m.radicalName}？`,`因为「${m.char}」${m.meaningZh}，${m.radicalName}${m.radicalMeaning}，偏旁在提示意思。`,["偏旁","为什么"]],
+ (m)=>[`「${m.radical}」（${m.radicalName}）是什么意思？`,`「${m.radicalName}」${m.radicalMeaning}。看到带「${m.radical}」的字，先想一想是不是和这方面有关。例子：${RADICAL_EXAMPLES[m.radical]}。`,["偏旁","意思"]],
+ (m)=>[`为什么「${m.char}」带${m.radicalName}？`,
+   m.particle?`「${m.char}」是语气词，放在句尾。口字旁提示它和说话的语气有关，但它本身没有实在的意思，要看它在句子里的作用，如「${m.words[0].w}」。`
+   :`因为「${m.char}」${m.meaningZh}，${m.radicalName}${m.radicalMeaning}，偏旁在提示意思。`,["偏旁","为什么"]],
  (m)=>{const o=otherRadicalMate(m);return [`还有哪个字带${m.radicalName}？`,
    o?`「${o.char}」（${o.pinyin}）也带${m.radicalName}。带${m.radicalName}的字，意思常常${m.radicalMeaning}。`
     :`游戏里带${m.radicalName}的字先记「${m.char}」。以后遇到带「${m.radical}」的字，意思多半${m.radicalMeaning}。`,["偏旁","家族"]];},
@@ -77,9 +83,18 @@ const CATEGORIES = [
  (m)=>[`「${m.char}」和「${mates(m)[0]}」意思有什么不同？`,
    `「${m.char}」${m.meaningZh}（${m.radicalName}）；「${mates(m)[0]}」${metaOf(mates(m)[0]).meaningZh}（${metaOf(mates(m)[0]).radicalName}）。看偏旁就分得清。`,["意思","区别","家族"]],
  (m)=>[`用一句话说清「${m.char}」的意思。`,`「${m.char}」就是${m.meaningZh}。记住组词「${m.words[0].w}」，意思就记住了。`,["意思"]],
- (m)=>[`「${m.char}」在「${m.words[0].w}」里是什么意思？`,`在「${m.words[0].w}」里，「${m.char}」是${m.meaningZh}的意思。整个词是 ${m.words[0].en}。`,["意思","组词"]],
- (m)=>[`小朋友怎样记住「${m.char}」的意思？`,`想画面：${m.radicalName}${m.radicalMeaning}，再想组词「${m.words[0].w}」。${m.tip}`,["意思","记字"]],
- (m)=>[`「${m.char}」的意思和偏旁有关系吗？`,`有。${m.radicalName}${m.radicalMeaning}，「${m.char}」的意思是${m.meaningZh}，正好对得上。`,["意思","偏旁"]],
+ (m)=>[`「${m.char}」在「${m.words[0].w}」里是什么意思？`,
+   m.particle?`「${m.char}」在「${m.words[0].w}」里是语气词，放在句尾，没有实在的意思，只改变说话的语气。`
+   :m.bound?`「${m.char}」要和后面的字合起来理解：「${m.words[0].w}」是 ${m.words[0].en}，不要单独拆开解释。`
+   :`在「${m.words[0].w}」里，「${m.char}」是${m.meaningZh}的意思。整个词是 ${m.words[0].en}。`,["意思","组词"]],
+ (m)=>[`小朋友怎样记住「${m.char}」的意思？`,
+   m.particle?`记住它的位置和用法：「${m.char}」是语气词，放在句尾读轻声。读例句「${m.sentences[0]}」，感受句子的语气。`
+   :m.bound?`「${m.char}」要放在词里记：先记「${m.words[0].w}」（${m.words[0].en}），再想${m.radicalName}${m.radicalMeaning}。`
+   :`想画面：${m.radicalName}${m.radicalMeaning}，再想组词「${m.words[0].w}」。${m.tip}`,["意思","记字"]],
+ (m)=>[`「${m.char}」的意思和偏旁有关系吗？`,
+   m.particle?`有提示作用：口字旁和说话有关，但「${m.char}」是语气词，没有实在的意思，不能把偏旁的意思当成字的意思。`
+   :m.bound?`有。「${m.char}」要放在「${m.words[0].w}」里理解，${m.radicalName}${m.radicalMeaning}，能帮助记住这个词。`
+   :`有。${m.radicalName}${m.radicalMeaning}，「${m.char}」的意思是${m.meaningZh}，正好对得上。`,["意思","偏旁"]],
 ]],
 ["E 组词搭配", [
  (m)=>[`「${m.char}」可以组什么词？`,`可以组：${wordsList(m)}。先记「${m.words[0].w}」。`,["组词"]],
@@ -141,14 +156,24 @@ const CATEGORIES = [
    :m.char==="刨"?`先写左边的声旁「包」，再写右边的偏旁「刂」。先左后右。`
    :m.structure==="半包围结构"?`先写外边的「${m.radical}」，再写里边的「${m.phonetic}」。`
    :`先写左边的${m.radicalName}「${m.radical}」，再写右边的声旁「${m.phonetic}」。先左后右。`,["写","笔顺"]],
- (m)=>[`「${m.char}」写的时候要注意什么？`,`${m.structure}，共 ${m.strokes} 画。偏旁${m.radicalName}不要写太大，给声旁「${m.phonetic}」留位置。`,["写","笔画"]],
- (m)=>[`「${m.radical}」这个偏旁有几画？`,`写「${m.char}」时先写好${m.radicalName}，再写声旁「${m.phonetic}」，全字 ${m.strokes} 画。偏旁写对，字就对了一半。`,["笔画","偏旁","写"]],
+ (m)=>[`「${m.char}」写的时候要注意什么？`,
+   m.structure==="上下结构"?`${m.structure}，共 ${m.strokes} 画。上边「${m.radical}」写小一点，下边「${m.phonetic}」稳住重心。`
+   :m.structure==="半包围结构"?`${m.structure}，共 ${m.strokes} 画。先写「${m.radical}」，再写里边的「${m.phonetic}」，不要写出格子。`
+   :m.char==="刨"?`${m.structure}，共 ${m.strokes} 画。左边声旁「包」稍宽，右边偏旁「刂」稍窄。`
+   :`${m.structure}，共 ${m.strokes} 画。左边${m.radicalName}稍窄，右边声旁「${m.phonetic}」稍宽。`,["写","笔画"]],
+ (m)=>[`「${m.radical}」这个偏旁有几画？`,`「${m.radical}」（${m.radicalName}）有 ${m.radicalStrokes} 画；「${m.char}」全字共 ${m.strokes} 画。`,["笔画","偏旁","写"]],
  (m)=>[`抄写「${m.char}」三遍，怎样抄才有效？`,`边抄边念：${m.pinyin}，${m.radicalName}加「${m.phonetic}」，组词「${m.words[0].w}」。抄一遍，遮住写一遍。`,["写","记字"]],
  (m)=>[`「${m.char}」在田字格里怎样占位？`,
-   m.structure==="上下结构"?`上下各占一半，上边「${m.radical}」稍小，下边「${m.phonetic}」稳住。`
-   :`左右各占一半，左边${m.radicalName}稍窄，右边「${m.phonetic}」稍宽。`,["写","结构"]],
+   m.structure==="上下结构"?`上边「${m.radical}」占上面一小部分，下边「${m.phonetic}」占下面大部分，上下对齐。`
+   :m.structure==="半包围结构"?`「${m.radical}」在左上方半包着「${m.phonetic}」，整体居中，不要偏到一边。`
+   :m.char==="刨"?`左边声旁「包」稍宽，右边偏旁「刂」稍窄，左右靠紧。`
+   :`左边${m.radicalName}稍窄，右边「${m.phonetic}」稍宽，左右靠紧、上下对齐。`,["写","结构"]],
  (m)=>[`听写「${m.words[0].w}」要注意什么？`,`先想偏旁：${m.radicalName}；再想声旁：「${m.phonetic}」。写完检查 ${m.strokes} 画有没有漏。`,["写","听写","考试"]],
- (m)=>[`「${m.char}」的笔顺口诀是什么？`,`记字方法（口诀）：先${m.radicalName}，后「${m.phonetic}」；偏旁想意思，声旁想读音。`,["写","笔顺","口诀"]],
+ (m)=>[`「${m.char}」的笔顺口诀是什么？`,
+   m.char==="刨"?`记字方法（口诀）：先左后右，先写声旁「包」，再写偏旁「刂」。`
+   :m.structure==="上下结构"?`记字方法（口诀）：先上后下，先写「${m.radical}」，再写「${m.phonetic}」。`
+   :m.structure==="半包围结构"?`记字方法（口诀）：先写「${m.radical}」，再写里边的「${m.phonetic}」。`
+   :`记字方法（口诀）：先左后右，先${m.radicalName}，后「${m.phonetic}」；偏旁想意思，声旁想读音。`,["写","笔顺","口诀"]],
  (m)=>[`写错「${m.char}」怎样改？`,`对照正确写法：${m.radicalName}加「${m.phonetic}」，共 ${m.strokes} 画。错在哪里圈出来，再写三遍。`,["写","易错"]],
 ]],
 ["I 汉字家族", [
@@ -159,7 +184,9 @@ const CATEGORIES = [
  (m)=>[`在${m.family}家族里，「${m.char}」靠什么认出来？`,`靠偏旁${m.radicalName}：${m.radicalMeaning}。其他成员偏旁都不同。`,["家族","偏旁","区别"]],
  (m)=>[`学完「${m.char}」，下一个学哪个家族字好？`,`可以学「${mates(m)[0]}」（${metaOf(mates(m)[0]).pinyin}）：声旁相同，只换偏旁${metaOf(mates(m)[0]).radicalName}，对比着记最牢。`,["家族","方法"]],
  (m)=>[`把${m.family}家族按偏旁排一排。`,`${fam(m).members.map(c=>`${c}（${metaOf(c).radicalName}）`).join("、")}。偏旁决定意思。`,["家族","偏旁"]],
- (m)=>[`「${m.char}」在游戏第几关出现？`,`「${m.char}」在${m.family}家族关卡学习。先过偏旁档案馆，再玩声旁转盘，最后造字工坊。`,["家族","游戏"]],
+ (m)=>[`「${m.char}」在游戏第几关出现？`,
+   m.char==="刨"?`「刨」声旁是「包」，属于包家族；游戏里它在马家族关卡出现，因为立刀旁「刂」在那里学。先过偏旁档案馆，再玩声旁转盘，最后造字工坊。`
+   :`「${m.char}」在${m.family}家族关卡学习。先过偏旁档案馆，再玩声旁转盘，最后造字工坊。`,["家族","游戏"]],
  (m)=>[`五个家族分别是什么？`,`包、青、尧、巴、马五个家族。「${m.char}」属于${m.family}家族。`,["家族"]],
  (m)=>[`家族学习法有什么好处？`,`一次学一组：声旁相同记读音，偏旁不同分意思。比如${m.family}家族 ${fam(m).members.join("、")}，对比着学记得牢。`,["家族","方法"]],
 ]],
@@ -197,6 +224,27 @@ for (const m of CHAR_META) {
   });
 }
 if (entries.length !== 2700) throw new Error(`expected 2700, got ${entries.length}`);
+// Programmatic validation (GPT re-audit classes): fail generation on any defect.
+const problems = [];
+for (const m of CHAR_META) {
+  if (!m.sentences[0].includes(m.words[0].w)) problems.push(`${m.char} sentence0 lacks ${m.words[0].w}`);
+  const w1 = m.words[1] || m.words[0];
+  if (!m.sentences[1].includes(w1.w)) problems.push(`${m.char} sentence1 lacks ${w1.w}`);
+  if (!m.radicalStrokes) problems.push(`${m.char} missing radicalStrokes`);
+  for (const w of m.words) {
+    const plain = w.p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s/g, "");
+    if (!plain.includes(m.plain)) problems.push(`${m.char} word ${w.w} pinyin ${w.p} mismatches ${m.pinyin}`);
+  }
+}
+for (const e of entries) {
+  const designated = /用「(.+?)」(?:造句|说一句话)。/.exec(e.question) || /把「(.+?)」放进/.exec(e.question);
+  if (designated && !e.answer.includes(designated[1])) problems.push(`${e.id} answer lacks designated ${designated[1]}`);
+  if (/各占一半/.test(e.answer)) problems.push(`${e.id} contradictory occupancy`);
+  if (e.id.endsWith("-H5") && !/有 \d+ 画/.test(e.answer)) problems.push(`${e.id} H5 no radical stroke count`);
+  if (["吧","吗"].includes(e.char) && /想画面|正好对得上/.test(e.answer)) problems.push(`${e.id} particle radical-as-meaning`);
+  if (e.char==="刨" && /刨子|páozi/.test(e.question + e.answer) && !/另有读音 bào/.test(e.answer)) problems.push(`${e.id} 刨子 mislabelled`);
+}
+if (problems.length) throw new Error("QA validation failed:\n" + problems.join("\n"));
 await writeFile(new URL("../qa-bank.json", import.meta.url),
   JSON.stringify({ count: entries.length, entries }, null, 1));
 

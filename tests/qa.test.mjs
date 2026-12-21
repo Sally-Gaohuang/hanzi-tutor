@@ -58,3 +58,31 @@ test("qa panel: no login or technical wording student-facing", async () => {
   }
   assert.ok(QA_FAMILIES.length === 6);
 });
+
+test("qa bank: GPT re-audit classes validated over all 2700", () => {
+  for (const m of CHAR_META) {
+    assert.ok(m.sentences[0].includes(m.words[0].w), `${m.char} sentence0`);
+    const w1 = m.words[1] || m.words[0];
+    assert.ok(m.sentences[1].includes(w1.w), `${m.char} sentence1`);
+    assert.ok(m.radicalStrokes > 0, `${m.char} radicalStrokes`);
+    for (const w of m.words) {
+      const plain = w.p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s/g, "");
+      assert.ok(plain.includes(m.plain), `${m.char} ${w.w} ${w.p} vs ${m.pinyin}`);
+    }
+  }
+  for (const e of bank) {
+    const d = /用「(.+?)」(?:造句|说一句话)。/.exec(e.question) || /把「(.+?)」放进/.exec(e.question);
+    if (d) assert.ok(e.answer.includes(d[1]), `${e.id} designated word`);
+    assert.ok(!e.answer.includes("各占一半"), e.id);
+    if (e.id.endsWith("-H5")) assert.match(e.answer, /有 \d+ 画/, e.id);
+    if (["吧", "吗"].includes(e.char)) assert.ok(!/想画面|正好对得上/.test(e.answer), e.id);
+    if (e.char === "刨" && /刨子|páozi/.test(e.question + e.answer)) {
+      assert.match(e.answer, /另有读音 bào/, e.id);
+    }
+  }
+  const byId = new Map(bank.map((e) => [e.id, e]));
+  assert.match(byId.get("刨-D1").answer, /刨土|挖土/);
+  assert.ok(byId.get("炮-F1").answer.includes("大炮"));
+  assert.match(byId.get("睛-H5").answer, /目.*5 画/);
+  assert.ok(byId.get("妈-F8").answer.includes("姑妈"));
+});

@@ -10,7 +10,7 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { SystemMessage, HumanMessage, AIMessage, ToolMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
-import { ProviderError } from "./provider-error.js?v=20261221k";
+import { ProviderError } from "./provider-error.js?v=20261222a";
 
 function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }
