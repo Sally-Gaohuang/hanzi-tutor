@@ -17,7 +17,7 @@ import { TraceBus } from "./trace.js";
 import { mountApp } from "./ui.js";
 import { getSelectedByokProfile, loadTabByokSetup } from "./byok.js";
 import { OpenRouterConnect } from "./openrouter-connect.js";
-import { OtariConnect } from "./otari-connect.js";
+import { OtariConnect } from "./otari-connect.js?v=20261221f";
 
 export async function boot(rootSelector = "#app", opts = {}) {
   // Finish an OpenRouter or Otari sign-in first. It takes the one-time code out of the

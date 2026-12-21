@@ -259,6 +259,12 @@ function renderQuiz() {
   const question = document.getElementById("quiz-question");
   const options = document.getElementById("quiz-options");
   const result = document.getElementById("quiz-result");
+  const feedback = document.getElementById("quiz-feedback");
+  // 上一题的答对/答错横幅一直留到答下一题，学生看得清清楚楚。
+  const last = quiz?.feedback;
+  feedback.textContent = last ? last.text : "";
+  feedback.className = last ? `quiz-feedback ${last.correct ? "is-correct" : "is-wrong"}` : "";
+  feedback.hidden = !last;
   options.replaceChildren();
   if (!quiz) {
     status.textContent = "还没开始。点下面开始，或让汉字老师考你。";
@@ -490,6 +496,7 @@ export function startQuiz() {
     index: 0,
     answers: [],
     finished: false,
+    feedback: null,
   };
   version++;
   renderQuiz();
@@ -540,6 +547,12 @@ export function submitAnswer(answer) {
     chosen: current.options[chosenIndex],
     correct,
   });
+  quiz.feedback = correct
+    ? { correct: true, text: "答对了！" }
+    : {
+        correct: false,
+        text: `答错了，正确答案是 ${current.options[current.correctIndex]}。`,
+      };
   quiz.index++;
   if (quiz.index >= QUIZ_LENGTH) {
     quiz.finished = true;

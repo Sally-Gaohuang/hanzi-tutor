@@ -11,7 +11,7 @@
 // ?v= cache-busting query in index.html), or the browser executes script.js
 // twice: every click handler registers twice, so toggles open-then-close in
 // one click and progression handlers fight each other. Bump both together.
-import { App } from "./script.js?v=20261221e";
+import { App } from "./script.js?v=20261221f";
 import { characterIds } from "./bank.js";
 
 export const CHARACTER_IDS = characterIds();
