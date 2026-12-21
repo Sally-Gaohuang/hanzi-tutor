@@ -2810,3 +2810,31 @@ img {
   background: #fffdf5;
   padding: 12px 0 4px;
 }
+
+/* Permanent re-login entry + init-failure reload (GPT stability fix). */
+.assistant-relogin {
+  display: block;
+  margin: 10px auto 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #14665a;
+  background: #fff;
+  color: #14665a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.assistant-init-retry {
+  display: block;
+  margin: 12px auto 0;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid #0e4d43;
+  background: linear-gradient(180deg, #2f9d8c, #14665a);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}

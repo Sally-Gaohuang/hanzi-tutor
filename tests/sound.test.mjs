@@ -295,7 +295,7 @@ globalThis.AudioContext = FakeAudioContext;
 const pageSynth = fakeSpeech([{ lang: "zh-CN", name: "Mandarin" }]);
 globalThis.speechSynthesis = pageSynth;
 globalThis.SpeechSynthesisUtterance = FakeUtterance;
-const { App, raceShareImageData } = await import("../script.js?v=20261221g");
+const { App, raceShareImageData } = await import("../script.js?v=20261221h");
 
 after(() => {
   App.page.stopRaceTimer();

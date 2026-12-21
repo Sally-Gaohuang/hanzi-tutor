@@ -1,8 +1,24 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
 
-import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261221g";
-import { ProviderError } from "./provider-error.js?v=20261221g";
+import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261221h";
+import { ProviderError } from "./provider-error.js?v=20261221h";
+
+// Temporary failures worth one or two quiet retries: the network dropped,
+// or the service is briefly unavailable. Auth/quota errors never retry —
+// retrying cannot fix them. Retries happen only before any answer text or
+// tool call has been emitted, so a game action can never run twice.
+export const RETRY_DELAYS_MS = [600, 1500];
+
+export function isRetryableFailure(error) {
+  const t = String(error?.message || error || "");
+  if (/401|403|429|invalid api key|unauthorized|quota/i.test(t)) return false;
+  if (/HTTP (502|503|504)\b/.test(t)) return true;
+  return /failed to fetch|fetch failed|networkerror|load failed|network|timeout|timed out|LLM_NETWORK_ERROR/i.test(t)
+    || error?.code === "LLM_NETWORK_ERROR";
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }
@@ -65,7 +81,30 @@ export class LlmClient {
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
   // tools: [{type:'function', function:{name, description, parameters}}]
   // onContentDelta: (text) => void  — streamed natural-language tokens
-  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
+  async chat(args) {
+    let emitted = false;
+    const guarded = {
+      ...args,
+      onContentDelta: (text) => { emitted = true; args.onContentDelta?.(text); },
+    };
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await this._chatOnce(guarded);
+        if (result?.toolCalls?.length) emitted = true;
+        return result;
+      } catch (error) {
+        const canRetry = !emitted && attempt < RETRY_DELAYS_MS.length
+          && !args.signal?.aborted && error?.name !== "AbortError"
+          && isRetryableFailure(error);
+        if (!canRetry) throw error;
+        console.warn(`AI call failed (attempt ${attempt + 1}), retrying:`, error?.message || error);
+        await sleep(RETRY_DELAYS_MS[attempt]);
+        if (args.signal?.aborted) throw error;
+      }
+    }
+  }
+
+  async _chatOnce({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
     model = normalizeModelName(model);
     // A real (non-mock) router with no API key: refuse rather than forward the
     // placeholder "demo" to a live provider (which returns a confusing 401). This

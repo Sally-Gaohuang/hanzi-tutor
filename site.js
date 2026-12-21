@@ -1,5 +1,5 @@
 // Mounts the assistant inside the existing page. Load it with:
-//   <script type="module" src="site.js?v=20261221g"></script>
+//   <script type="module" src="site.js?v=20261221h"></script>
 // The page needs the mount markup from assistant-section.html.
 // This site has no irreversible action, so DIALOGS is empty and review() sends every
 // action to the runtime's own dialog, including partner calls.
@@ -33,10 +33,10 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
-      const { boot } = await import("./runtime/index.js?v=20261221g");
+      const { boot } = await import("./runtime/index.js?v=20261221h");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
-        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261221g", siteBase).href,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261221h", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
@@ -48,10 +48,12 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       AssistantMount.needsKey = needsKey;
-      status.textContent = needsKey
-        ? "还差一步：连上 AI 就能开始问"
-        : "老师准备好了，可以开始问了";
+      // A saved login is not proof the service works (it may have expired).
+      // Stay neutral until the first successful answer verifies it.
+      AssistantMount.setConnectionState(needsKey ? "needs-login" : "saved-unverified");
+      AssistantMount.watchConnection(booted.trace);
       AssistantMount.plainWords();
+      AssistantMount.renderConnectionStatus();
       AssistantMount.wireChips();
       if (!needsKey) {
         AssistantMount.greet();
@@ -61,6 +63,7 @@ export class AssistantMount {
       // The page must keep working without the assistant.
       status.textContent = "老师暂时来不了，你可以先自己玩游戏。";
       console.error("Assistant startup failed", error);
+      AssistantMount.showInitRetry();
       return null;
     }
   }
@@ -84,32 +87,124 @@ export class AssistantMount {
    * :return: The friendly message to show instead.
    */
   static friendlyError(raw) {
+    return AssistantMount.classifyError(raw).message;
+  }
+
+  /**
+   * Sort a raw error into a kind a student can act on, with its own plain
+   * message. Auth, quota, network and server failures must not all read
+   * "还差一步：连上 AI" — each needs a different next step.
+   *
+   * :param raw: The error text the runtime produced.
+   * :return: {kind, message} — kind is auth/quota/network/server/setup/ok/unknown.
+   */
+  static classifyError(raw) {
     const t = String(raw || "");
-    if (/401|403|invalid api key|incorrect api key|unauthorized|authentication|invalid.*key|key.*invalid/i.test(t)) {
-      return "登录过期了，重新登录一次就能继续问。";
+    if (/connected to (otari|openrouter)/i.test(t)) {
+      return { kind: "ok", message: "连上了！现在可以直接打字问汉字老师了。" };
+    }
+    if (/401|403|invalid api key|incorrect api key|unauthorized|authentication|invalid.*key|key.*invalid|sign-in (failed|was not finished)|access_denied/i.test(t)) {
+      return { kind: "auth", message: "登录过期了。点「重新登录」，登录一次就能继续问。" };
     }
     if (/429|rate.?limit|too many requests|quota|insufficient.*(credit|balance|quota)/i.test(t)) {
-      return "问得太快了，或者今天的免费次数用完了。等一会儿再试。";
+      return { kind: "quota", message: "问得太快了，或者今天的免费次数用完了。等一会儿再试。" };
     }
-    if (/failed to fetch|network|timeout|timed out|abort|couldn.t connect|connection|offline|dns/i.test(t)) {
-      return "连不上 AI，检查网络后再试一次。";
+    if (/failed to fetch|network|timeout|timed out|abort|couldn.t connect|connection|offline|dns|LLM_NETWORK_ERROR/i.test(t)) {
+      return { kind: "network", message: "网络连不上。检查网络后，再问一次。" };
     }
-    if (/sign-in|sign in|access_denied|not finished/i.test(t)) {
-      return "还没有连上 AI。点下面的登录按钮，连上就能问了。";
+    if (/HTTP 5\d\d|internal server error|bad gateway|service unavailable|overloaded/i.test(t)) {
+      return { kind: "server", message: "AI 那边暂时忙不过来。等一分钟，再问一次。" };
     }
-    if (/connected to (otari|openrouter)/i.test(t)) {
-      return "连上了！现在可以直接打字问汉字老师了。";
+    if (/needs a model|model name|not published by this upstream|api key is ready|model is ready/i.test(t)) {
+      return { kind: "setup", message: "还差一步设置。点「重新登录」连一次，就能继续问。" };
     }
-    if (/api key is ready|model is ready/i.test(t)) {
-      return "快好了，登录连上就能问了。";
+    if (/to start,|api key required|add an ai provider|sign-in|sign in|not finished/i.test(t)) {
+      return { kind: "setup", message: "先连上 AI：点下面的登录按钮，登录一次就能问了。" };
     }
-    if (/needs a model|model name|not published by this upstream/i.test(t)) {
-      return "还差一步设置。在下面重新连一次 AI 就能继续问。";
+    return { kind: "unknown", message: "出了点小问题。再问一次；还不行就点「重新登录」。" };
+  }
+
+  // One source of truth for connection status: the top status line and the
+  // chat badge always say the same thing, and "ready" is claimed only after
+  // a real answer came back (verified), never from a saved login alone.
+  static STATUS_WORDS = {
+    "needs-login": { top: "还差一步：连上 AI 就能开始问", badge: "还差一步：连上 AI" },
+    "saved-unverified": { top: "登录已保存，问第一题确认连通", badge: "已登录，待确认" },
+    "verified": { top: "老师准备好了，可以开始问了", badge: "可以开始问了" },
+    "auth-failed": { top: "登录过期了，重新登录一次", badge: "登录过期了" },
+    "unavailable": { top: "AI 暂时连不上，等一会儿再问", badge: "暂时连不上" },
+  };
+
+  static connectionState = "needs-login";
+
+  static setConnectionState(state) {
+    AssistantMount.connectionState = state;
+    AssistantMount.needsKey = state === "needs-login" || state === "auth-failed";
+    AssistantMount.renderConnectionStatus();
+  }
+
+  static renderConnectionStatus() {
+    const words = AssistantMount.STATUS_WORDS[AssistantMount.connectionState]
+      || AssistantMount.STATUS_WORDS["needs-login"];
+    const status = document.querySelector("#assistant-status");
+    if (status && status.textContent !== words.top) status.textContent = words.top;
+    const badge = document.querySelector("#agent-app .ns-llmbadge");
+    if (badge) {
+      if (badge.textContent !== words.badge) badge.textContent = words.badge;
+      badge.removeAttribute("title");
     }
-    if (/to start,|api key required|add an ai provider/i.test(t)) {
-      return "先连上 AI：点下面的登录按钮，登录一次就能问了。";
+    // The login card comes back whenever login is needed again; it is never
+    // hidden for good just because a login was saved once.
+    const setup = document.querySelector(".assistant-setup");
+    if (setup) {
+      if (AssistantMount.needsKey) setup.removeAttribute("hidden");
+      else setup.setAttribute("hidden", "");
     }
-    return "出了点小问题，再试一次；还不行就重新连一次 AI。";
+  }
+
+  /**
+   * Follow real model calls: first success verifies the connection, a
+   * failure names its kind and brings the login card back when needed.
+   * Raw errors go to the console for troubleshooting, never to students.
+   */
+  static watchConnection(trace) {
+    if (!trace?.addEventListener) return;
+    trace.addEventListener("event", (e) => {
+      const ev = e.detail;
+      if (!ev || ev.kind !== "model_call" || ev.phase !== "end") return;
+      if (ev.status === "error") {
+        console.error("AI connection error (raw):", ev.error);
+        const { kind } = AssistantMount.classifyError(ev.error);
+        if (kind === "auth" || kind === "setup") {
+          AssistantMount.setConnectionState("auth-failed");
+        } else if (AssistantMount.connectionState !== "verified") {
+          AssistantMount.setConnectionState("unavailable");
+        }
+        // Even after a verified session, surface the failure kind in status
+        // without claiming the login is gone.
+        if (kind !== "auth" && kind !== "setup"
+            && AssistantMount.connectionState === "verified") {
+          const status = document.querySelector("#assistant-status");
+          if (status) status.textContent = AssistantMount.classifyError(ev.error).message;
+        }
+      } else if (!ev.mock) {
+        AssistantMount.setConnectionState("verified");
+      }
+    });
+  }
+
+  /**
+   * AI failed to load at all: offer a reload instead of a dead panel.
+   */
+  static showInitRetry() {
+    const status = document.querySelector("#assistant-status");
+    if (!status || document.querySelector(".assistant-init-retry")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "assistant-init-retry";
+    button.textContent = "重新加载老师";
+    button.addEventListener("click", () => window.location.reload());
+    status.after(button);
   }
 
   /**
@@ -135,8 +230,25 @@ export class AssistantMount {
     let sweeps = 0;
     const sweepTimer = setInterval(() => { hideSettings(); if (++sweeps > 30) clearInterval(sweepTimer); }, 1000);
     app.querySelector(".ns-settings")?.setAttribute("open", "");
-    if (!AssistantMount.needsKey) {
-      document.querySelector(".assistant-setup")?.setAttribute("hidden", "");
+    AssistantMount.renderConnectionStatus();
+    // Permanent way back in: a small 「重新登录」that is always visible in
+    // the panel, even after a successful login hides the login card.
+    if (!document.querySelector(".assistant-relogin")) {
+      const relogin = document.createElement("button");
+      relogin.type = "button";
+      relogin.className = "assistant-relogin";
+      relogin.textContent = "重新登录";
+      relogin.title = "连不上时，重新登录一次";
+      relogin.addEventListener("click", () => {
+        const setup = document.querySelector(".assistant-setup");
+        setup?.removeAttribute("hidden");
+        const login = document.querySelector("#ns-connect-otari");
+        if (login) login.click();
+        else setup?.scrollIntoView({ behavior: "smooth" });
+      });
+      const actionsLine = document.querySelector(".assistant-actions-line");
+      if (actionsLine) actionsLine.after(relogin);
+      else app.append(relogin);
     }
     // Framed page (embedded on possiblehanzi.com): the runtime renders no
     // login button at all there, because sign-in needs its own tab. Offer one
@@ -164,11 +276,7 @@ export class AssistantMount {
     };
     // Chat header: teacher name and a friendly status badge.
     setText(".ns-title", "汉字老师");
-    const badge = app.querySelector(".ns-llmbadge");
-    if (badge) {
-      badge.textContent = AssistantMount.needsKey ? "还差一步：连上 AI" : "可以开始问了";
-      badge.removeAttribute("title");
-    }
+    AssistantMount.renderConnectionStatus();
     // First message before a key is connected: welcome, not instructions in English.
     if (AssistantMount.needsKey) {
       const first = app.querySelector("#ns-msgs .ns-msg.bot");
@@ -308,12 +416,9 @@ export class AssistantMount {
     // raw technical errors there ("LLM ERROR — not verified", HTTP codes, JSON).
     // Rewrite every such change into plain words before a student reads it.
     const plainBadge = () => {
-      const el = app.querySelector(".ns-llmbadge");
-      if (!el) return;
-      el.removeAttribute("title");
-      const t = el.textContent;
-      if (/error|mock|required|routing/i.test(t)) el.textContent = "还差一步：连上 AI";
-      else if (/llm|configured|awaiting|verification|active/i.test(t)) el.textContent = "可以开始问了";
+      // Badge always mirrors the one connection state, whatever the
+      // runtime writes there.
+      AssistantMount.renderConnectionStatus();
     };
     plainBadge();
     const badgeEl = app.querySelector(".ns-llmbadge");
@@ -327,6 +432,7 @@ export class AssistantMount {
         const t = bubble.textContent;
         if (technical.test(t) && !bubble.dataset.plain) {
           bubble.dataset.plain = "1";
+          console.error("AI error (raw):", t);
           bubble.textContent = AssistantMount.friendlyError(t);
         }
       });
