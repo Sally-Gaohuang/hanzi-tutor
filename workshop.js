@@ -31,7 +31,7 @@
 // 马 adds 刂). 木, 钅 and 贝 belong to no character, so they unlock with the
 // Stage-1 completion bonus, when all five easy levels are passed — otherwise
 // the gallery could never complete.
-import TEXT from "./workshop-text.js?v=20261222b";
+import TEXT from "./workshop-text.js?v=20261222c";
 import {
   FAMILIES,
   FAMILY_ORDER,
@@ -42,7 +42,7 @@ import {
   workshopCharById,
   allRadicalMeanings,
   collectibleRadicalsForFamily,
-} from "./workshop-data.js?v=20261222b";
+} from "./workshop-data.js?v=20261222c";
 
 export const DIFFICULTIES = ["easy", "normal", "hard"];
 export const DIFFICULTY_CONFIG = {

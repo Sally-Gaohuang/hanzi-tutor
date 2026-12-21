@@ -18,7 +18,9 @@ const RADICAL_EXAMPLES = { "氵":"河、海、洗","扌":"打、拍、抱","足"
  "虫":"蜻、蚂、蜂","饣":"饭、饶、饱","纟":"绕、红、线","爪":"爬、爱","口":"吧、吗、唱","父":"爸、爷",
  "耒":"耙、耕","女":"妈、姐、妹","口（两个口）":"骂","石":"码、砖","王":"玛、玩、球" };
 const radLabel = (m) => (m.radicalName === "爪" ? "「爪」" : m.radicalName);
-const F7_DESCRIBE = new Set(["泡","晴","情","清","睛","晓","饶","玛","袍"]);
+const WORD_GLOSS = { "眼睛":"看东西的器官", "蜻蜓":"一种有两对翅膀、常在水边飞的昆虫",
+  "蚂蚁":"一种小小的昆虫，常成群搬食物", "玛瑙":"一种漂亮的石头，可以做首饰" };
+const F7_DESCRIBE = new Set(["泡","炮","袍","晴","情","清","睛","晓","饶","妈","码","玛"]);
 const TONE_OF = (p) => { const m2 = /[āēīōūǖ]/.test(p) ? 1 : /[áéíóúǘ]/.test(p) ? 2 : /[ǎěǐǒǔǚ]/.test(p) ? 3 : /[àèìòùǜ]/.test(p) ? 4 : 0; return m2; };
 const TONE_WORD = {0:"轻声",1:"第一声",2:"第二声",3:"第三声",4:"第四声"};
 function phoneticDiff(m) {
@@ -152,7 +154,8 @@ const CATEGORIES = [
  (m)=>[`用「${m.char}」造一个句子。`,`「${m.sentences[0]}」`,["造句"]],
  (m)=>[`再用「${m.char}」造一个不同的句子。`,`「${m.sentences[1]}」`,["造句"]],
  (m)=>[`读句子「${m.sentences[0]}」，「${m.words[0].w}」在这里是什么意思？`,
-   m.particle?`「${m.words[0].w}」里「${m.char}」是句尾语气词，${m.sense}。读句子时感受它的语气。`
+   m.particle?`「${m.words[0].w}」里「${m.char}」是${m.sense}。读句子时感受它的语气。`
+   :m.bound?`「${m.words[0].w}」在这里指${WORD_GLOSS[m.words[0].w]}（英文 ${m.words[0].en}）。「${m.char}」要和整个词一起记，不要单独拆开解释。`
    :`「${m.words[0].w}」在这里指${m.sense}（英文 ${m.words[0].en}）。把这个意思放回句子里读一遍，就懂了。`,["造句","意思","理解"]],
  (m)=>[`把「${m.words[0].w}」放进一句话里。`,`「${m.sentences[0]}」先读一遍，再换一个主语自己说一句。`,["造句"]],
  (m)=>[`写作文时怎样用「${m.char}」？`,`先组词「${m.words[0].w}」，再写完整句：「${m.sentences[0]}」`,["造句","作文"]],
@@ -299,6 +302,12 @@ for (const e of entries) {
   if (["吧","吗"].includes(e.char) && e.category.startsWith("E") && /组什么|组一个词|放在词的/.test(e.question)) problems.push(`${e.id} particle word-formation template`);
 }
 if (metaOf("爬").radicalName !== "爪") problems.push("爬 radicalName must be 爪");
+for (const e of entries) {
+  if (/原是|石砌|古代|古时|古人|最初/.test(e.answer)) problems.push(`${e.id} unverified etymology claim`);
+  if (e.id === "爬-F4" && /手脚着地/.test(e.answer)) problems.push("爬-F4 spliced crawl sense in 爬山 context");
+  if (e.id.endsWith("-F4") && /另一个意思|要看上下文分开记/.test(e.answer)) problems.push(`${e.id} F4 spliced senses`);
+  if (e.id.endsWith("-F7") && /描写句/.test(e.question) && !/怎么样/.test(e.answer)) problems.push(`${e.id} F7 describe pattern mismatch`);
+}
 if (problems.length) throw new Error("QA validation failed:\n" + problems.join("\n"));
 await writeFile(new URL("../qa-bank.json", import.meta.url),
   JSON.stringify({ count: entries.length, entries }, null, 1));

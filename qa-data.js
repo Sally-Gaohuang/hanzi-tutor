@@ -10,7 +10,7 @@ export const QA_CHARS = "泡抱跑炮袍刨请晴情清睛蜻浇晓饶绕把爬�
 let bankPromise = null;
 export function loadQaBank() {
   if (!bankPromise) {
-    bankPromise = fetch(new URL("./qa-bank.json?v=20261222b", import.meta.url))
+    bankPromise = fetch(new URL("./qa-bank.json?v=20261222c", import.meta.url))
       .then((r) => { if (!r.ok) throw new Error("qa-bank load failed"); return r.json(); })
       .then((data) => data.entries);
   }

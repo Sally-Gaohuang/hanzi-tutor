@@ -112,7 +112,7 @@ test("qa bank: GPT R2 must-fix classes validated bank-wide", () => {
   const f7 = bank.filter((e) => e.id.endsWith("-F7"));
   assert.ok(new Set(f7.map((e) => e.question.replace(/「.+?」/g, "X"))).size >= 4, "F7 variety");
   assert.match(byId.get("泡-D8").answer, /blister/);
-  assert.match(byId.get("泡-D8").answer, /bubble/);
+  assert.ok(!/bubble/.test(byId.get("泡-D8").answer), "泡-D8 no spliced bubble sense (R3)");
   assert.match(byId.get("耙-G4").answer, /耙子.*pá|pá.*耙子/);
   assert.match(byId.get("吗-E5").answer, /句尾/);
   assert.match(byId.get("吧-E6").answer, /句尾/);
@@ -120,4 +120,13 @@ test("qa bank: GPT R2 must-fix classes validated bank-wide", () => {
   for (const id of ["爬-B9", "爬-G10", "爬-H2"]) assert.ok(!byId.get(id).answer.includes("爪字头"), id);
   assert.match(byId.get("饶-D10").answer, /不相等|不能把偏旁/);
   assert.match(byId.get("码-D10").answer, /不相等|号码/);
+  // R3 final must-fix + template sweeps
+  assert.match(byId.get("泡-F7").answer, /我手上的水泡很小/);
+  assert.ok(!/手脚着地/.test(byId.get("爬-F4").answer), "爬-F4 no crawl sense");
+  assert.match(byId.get("爬-F4").answer, /登山/);
+  for (const e of bank) {
+    assert.ok(!/原是|石砌|古代|古时|古人|最初/.test(e.answer), `${e.id} unverified etymology`);
+    if (e.id.endsWith("-F4")) assert.ok(!/另一个意思|要看上下文分开记/.test(e.answer), `${e.id} F4 spliced senses`);
+    if (e.id.endsWith("-F7") && /描写句/.test(e.question)) assert.match(e.answer, /怎么样/, e.id);
+  }
 });
