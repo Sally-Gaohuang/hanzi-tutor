@@ -492,7 +492,7 @@ class AgentifiedSiteTest {
     assert.equal(after.quiz.total, 5);
     assert.equal(after.quiz.answered, 0);
     assert.equal(after.quiz.current.options.length, 4);
-    assert.equal(after.quiz.current.prompt.includes("“"), true);
+    assert.equal(after.quiz.current.prompt.includes("「"), true);
     // The page shows the first question.
     assert.equal(document.getElementById("quiz-question").textContent, after.quiz.current.prompt);
     assert.equal(document.getElementById("quiz-options").children.length, 4);
@@ -534,7 +534,7 @@ class AgentifiedSiteTest {
     const finished = await AgentifiedSiteTest.readState(registry);
     assert.equal(finished.quiz.finished, true);
     assert.equal(finished.quiz.correct, correctCount);
-    assert.match(document.getElementById("quiz-status").textContent, /Quiz finished/);
+    assert.match(document.getElementById("quiz-status").textContent, /小测验完成/);
     // The score tool reports the same result.
     const score = await dispatchToolCall(ctx, scoreEntry, {}, null, []);
     assert.equal(score.status, "succeeded");

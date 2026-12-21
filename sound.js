@@ -190,13 +190,17 @@ export function createSoundPlayer(deps = {}) {
     }
   }
 
-  // 点读朗读： user-triggered only. Reads the given text (character +
-  // example word) in Mandarin, slightly slow and clear. Fails silently
-  // when muted, unsupported, or the device has no Chinese voice.
-  function speak(text) {
+  // 点读朗读 / 答题语音： user-triggered only. Reads the given text in
+  // the requested language (Mandarin by default, slightly slow and
+  // clear; English for the quiz's gentle "Uh oh"). Fails silently when
+  // muted, unsupported, or the device has no matching voice — callers
+  // fall back to the synthesized tones when this returns false.
+  function speak(text, options = {}) {
     if (!enabled || !text) {
       return false;
     }
+    const lang = options.lang || "zh-CN";
+    const prefix = lang.slice(0, 2).toLowerCase();
     try {
       const synth = speech();
       if (!synth || typeof synth.speak !== "function") {
@@ -213,25 +217,26 @@ export function createSoundPlayer(deps = {}) {
       }
       const voices =
         typeof synth.getVoices === "function" ? synth.getVoices() : [];
-      const chinese = (voices || []).filter(
+      const matching = (voices || []).filter(
         (voice) =>
-          voice && voice.lang && voice.lang.toLowerCase().startsWith("zh"),
+          voice && voice.lang && voice.lang.toLowerCase().startsWith(prefix),
       );
-      if (voices && voices.length > 0 && chinese.length === 0) {
-        // Voices are loaded and none speaks Chinese: stay silent rather
-        // than read 汉字 with an English voice. (An empty list just means
-        // voices have not loaded yet; lang below lets the browser choose.)
+      if (voices && voices.length > 0 && matching.length === 0) {
+        // Voices are loaded and none speaks the language: stay silent
+        // rather than read with a wrong-language voice. (An empty list
+        // just means voices have not loaded yet; lang below lets the
+        // browser choose.)
         return false;
       }
       const voice =
-        chinese.find((item) => item.lang.toLowerCase() === "zh-cn") ||
-        chinese[0] ||
+        matching.find((item) => item.lang.toLowerCase() === lang.toLowerCase()) ||
+        matching[0] ||
         null;
       stopSpeaking();
       const utterance = createUtterance(text);
-      utterance.lang = "zh-CN";
-      utterance.rate = 0.85;
-      utterance.pitch = 1;
+      utterance.lang = lang;
+      utterance.rate = options.rate || 0.85;
+      utterance.pitch = options.pitch || 1;
       if (voice) {
         utterance.voice = voice;
       }

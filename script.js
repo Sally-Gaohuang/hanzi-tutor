@@ -155,8 +155,8 @@ function buildQuestions() {
       kind,
       prompt:
         kind === "pinyin"
-          ? `What is the pinyin of “${entry.char}”?`
-          : `What does “${entry.char}” mean?`,
+          ? `「${entry.char}」读什么？`
+          : `「${entry.char}」是什么意思？`,
       options,
       correctIndex: options.indexOf(correct),
     };
@@ -261,8 +261,8 @@ function renderQuiz() {
   const result = document.getElementById("quiz-result");
   options.replaceChildren();
   if (!quiz) {
-    status.textContent =
-      "No quiz yet. Start one below, or ask the tutor to quiz you.";
+    status.textContent = "还没开始。点下面开始，或让汉字老师考你。";
+    document.getElementById("quiz-start").textContent = "开始小测验";
     question.textContent = "";
     result.textContent = "";
     document.getElementById("quiz-start").disabled = false;
@@ -270,19 +270,21 @@ function renderQuiz() {
   }
   const view = publicQuiz();
   if (quiz.finished) {
-    status.textContent = `Quiz finished: ${view.correct} out of ${view.total} correct.`;
+    status.textContent = `小测验完成：答对 ${view.correct} / ${view.total} 题。`;
+    document.getElementById("quiz-start").textContent = "再来一轮";
     question.textContent = "";
     result.textContent = view.results
       .map(
         (answer, i) =>
-          `Q${i + 1} “${answer.char}”: ${answer.correct ? "correct" : "not correct"} (you chose ${answer.chosen}).`,
+          `第${i + 1}题「${answer.char}」：${answer.correct ? "答对了" : "答错了"}（你选了 ${answer.chosen}）。`,
       )
       .join(" ");
     document.getElementById("quiz-start").disabled = false;
     return;
   }
   const current = quiz.questions[quiz.index];
-  status.textContent = `Question ${quiz.index + 1} of ${QUIZ_LENGTH}. Score so far: ${view.correct} correct.`;
+  status.textContent = `第 ${quiz.index + 1} / ${QUIZ_LENGTH} 题 · 已答对 ${view.correct} 题`;
+  document.getElementById("quiz-start").textContent = "重新开始";
   question.textContent = current.prompt;
   result.textContent = "";
   current.options.forEach((option, i) => {
@@ -541,6 +543,20 @@ export function submitAnswer(answer) {
   quiz.index++;
   if (quiz.index >= QUIZ_LENGTH) {
     quiz.finished = true;
+  }
+  // 答题语音：答对说「恭喜你答对了」，答错轻轻一声 "Uh oh"；
+  // 没有语音合成时用合成音兜底。全局静音开关由 sound 内部处理。
+  const scoreNow = quiz.answers.filter((a) => a.correct).length;
+  if (correct) {
+    const phrase =
+      quiz.finished && scoreNow === QUIZ_LENGTH
+        ? "恭喜你答对了，全部答对！"
+        : "恭喜你答对了";
+    if (!sound.speak(phrase, { lang: "zh-CN", rate: 0.85 })) {
+      sound.play(quiz.finished && scoreNow === QUIZ_LENGTH ? "fanfare" : "correct");
+    }
+  } else if (!sound.speak("Uh oh", { lang: "en-US", rate: 0.9, pitch: 1.1 })) {
+    sound.play("wrong");
   }
   version++;
   renderQuiz();
