@@ -77,6 +77,42 @@ export class AssistantMount {
   }
 
   /**
+   * Turn a raw provider/runtime error into plain Chinese a student understands.
+   * Students never see HTTP codes, JSON, or words like LLM / API key.
+   *
+   * :param raw: The error text the runtime produced.
+   * :return: The friendly message to show instead.
+   */
+  static friendlyError(raw) {
+    const t = String(raw || "");
+    if (/401|403|invalid api key|incorrect api key|unauthorized|authentication|invalid.*key|key.*invalid/i.test(t)) {
+      return "钥匙不对或过期了。重新连一次 AI 就能继续问。";
+    }
+    if (/429|rate.?limit|too many requests|quota|insufficient.*(credit|balance|quota)/i.test(t)) {
+      return "问得太快了，或者今天的免费次数用完了。等一会儿再试。";
+    }
+    if (/failed to fetch|network|timeout|timed out|abort|couldn.t connect|connection|offline|dns/i.test(t)) {
+      return "连不上 AI，检查网络后再试一次。";
+    }
+    if (/sign-in|sign in|access_denied|not finished/i.test(t)) {
+      return "还没有连上 AI。点下面的「一键连接」，或者粘贴钥匙后点「保存并开始」。";
+    }
+    if (/connected to (otari|openrouter)/i.test(t)) {
+      return "连上了！现在可以直接打字问汉字老师了。";
+    }
+    if (/api key is ready|model is ready/i.test(t)) {
+      return "快好了，点「保存并开始」就能问了。";
+    }
+    if (/needs a model|model name|not published by this upstream/i.test(t)) {
+      return "还差一步设置。在下面重新连一次 AI 就能继续问。";
+    }
+    if (/to start,|api key required|add an ai provider/i.test(t)) {
+      return "先连上 AI：点下面的「一键连接」，或者选一个服务拿到钥匙，粘贴后点「保存并开始」。";
+    }
+    return "出了点小问题，再试一次；还不行就重新连一次 AI。";
+  }
+
+  /**
    * Rewrite the runtime's English, technical labels in plain Chinese a student
    * understands at a glance. Only words change; every control keeps working.
    */
@@ -105,10 +141,19 @@ export class AssistantMount {
     // Chat input and buttons.
     const input = app.querySelector("#ns-input");
     if (input) {
-      input.placeholder = "问汉字老师一个问题…";
-      input.setAttribute("aria-label", "问汉字老师一个问题");
+      input.placeholder = "打字问汉字老师…";
+      input.setAttribute("aria-label", "打字问汉字老师");
       // The official conformance check looks for this marker to find the input.
       input.setAttribute("data-agent-check", "input");
+      // While answering, the runtime swaps in an English placeholder; keep it plain.
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => {
+          const plain = /agents work|Type a request/i.test(input.placeholder)
+            ? (input.placeholder.includes("guidance") ? "老师在想，你可以再补充一句…" : "打字问汉字老师…")
+            : null;
+          if (plain && input.placeholder !== plain) input.placeholder = plain;
+        }).observe(input, { attributes: true, attributeFilter: ["placeholder"] });
+      }
     }
     const send = setText("#ns-send", "发送");
     if (send) send.title = "发送问题";
@@ -210,6 +255,8 @@ export class AssistantMount {
       else if (/Saved setups are kept/.test(t)) el.textContent = "保存的钥匙只存在这个浏览器里。";
       else if (/To start,/.test(t)) el.textContent = "先连上 AI：点上面的「一键连接」，或者选一个服务拿到钥匙，粘贴后点「保存并开始」。";
       else if (/MOCK|mock|router|Provider URL|passes your key|sends your key/.test(t)) el.textContent = "钥匙只存在你的浏览器里，问题会直接发给你选的 AI 服务。";
+      else if (/Deleted setup/.test(t)) el.textContent = "删掉了。";
+      else if (/Connected to|sign-in|not published|needs a model|is ready\. Select/.test(t)) el.textContent = AssistantMount.friendlyError(t);
     };
     ["#ns-profile-hint", "#ns-router-hint"].forEach((selector) => {
       const el = app.querySelector(selector);
@@ -219,6 +266,38 @@ export class AssistantMount {
         new MutationObserver(() => plainHint(el)).observe(el, { childList: true, characterData: true, subtree: true });
       }
     });
+    // The status badge and chat bubbles change while chatting: the runtime writes
+    // raw technical errors there ("LLM ERROR — not verified", HTTP codes, JSON).
+    // Rewrite every such change into plain words before a student reads it.
+    const plainBadge = () => {
+      const el = app.querySelector(".ns-llmbadge");
+      if (!el) return;
+      el.removeAttribute("title");
+      const t = el.textContent;
+      if (/error|mock|required|routing/i.test(t)) el.textContent = "还差一步：连上 AI";
+      else if (/llm|configured|awaiting|verification|active/i.test(t)) el.textContent = "可以开始问了";
+    };
+    plainBadge();
+    const badgeEl = app.querySelector(".ns-llmbadge");
+    if (badgeEl && typeof MutationObserver !== "undefined") {
+      new MutationObserver(plainBadge).observe(badgeEl, { childList: true, characterData: true, subtree: true, attributes: true });
+    }
+    const technical = /^\s*⚠|LLM (ERROR|ROUTING)|HTTP \d|not verified|business outcome unverified|\{"detail"|sign-in (failed|was not finished)|Connected to (Otari|OpenRouter)/i;
+    const plainBubbles = () => {
+      app.querySelectorAll("#ns-msgs .ns-msg.bot").forEach((bubble) => {
+        if (bubble.classList.contains("ns-turn-status")) return;
+        const t = bubble.textContent;
+        if (technical.test(t) && !bubble.dataset.plain) {
+          bubble.dataset.plain = "1";
+          bubble.textContent = AssistantMount.friendlyError(t);
+        }
+      });
+    };
+    plainBubbles();
+    const msgs = app.querySelector("#ns-msgs");
+    if (msgs && typeof MutationObserver !== "undefined") {
+      new MutationObserver(plainBubbles).observe(msgs, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   /**
