@@ -295,7 +295,7 @@ globalThis.AudioContext = FakeAudioContext;
 const pageSynth = fakeSpeech([{ lang: "zh-CN", name: "Mandarin" }]);
 globalThis.speechSynthesis = pageSynth;
 globalThis.SpeechSynthesisUtterance = FakeUtterance;
-const { App, raceShareImageData } = await import("../script.js?v=20261222g");
+const { App, raceShareImageData } = await import("../script.js?v=20261222h");
 
 after(() => {
   App.page.stopRaceTimer();
@@ -427,4 +427,29 @@ test("race: finish screen has 生成分享图 with adapted share data", async ()
     ),
     "Share fallback message missing.",
   );
+});
+
+test("sound: encourage plays cheerful sample2, restarts, respects mute", async () => {
+  const { ENCOURAGEMENT_SRC } = await import("../sound.js");
+  assert.match(ENCOURAGEMENT_SRC, /encouragement-cheerful\.mp3/);
+  const asset = await readFile(new URL("../assets/encouragement-cheerful.mp3", import.meta.url));
+  assert.ok(asset.length > 100000, "sample2 asset present");
+  const made = [];
+  const player = createSoundPlayer({
+    storage: memoryStorage(),
+    createAudio: (src) => {
+      const audio = { src, currentTime: 9, plays: 0, pauses: 0,
+        play() { this.plays += 1; return Promise.resolve(); },
+        pause() { this.pauses += 1; } };
+      made.push(audio);
+      return audio;
+    },
+  });
+  assert.equal(player.encourage(), true);
+  assert.equal(player.encourage(), true);
+  assert.equal(made.length, 1, "one reused audio element");
+  assert.equal(made[0].plays, 2);
+  assert.equal(made[0].currentTime, 0, "restarted from beginning");
+  player.setEnabled(false);
+  assert.equal(player.encourage(), false, "muted encouragement is silent");
 });

@@ -1,6 +1,6 @@
 // Sound for 《偏旁密码 · 形声字工坊》: gentle answer-feedback tones
-// synthesized with the Web Audio API (no audio files, nothing to download,
-// no copyright issues) and tap-to-listen character reading through the
+// synthesized with the Web Audio API, Sally's chosen cheerful recorded
+// encouragement voice for big moments, and tap-to-listen reading through the
 // browser's speechSynthesis. No background music — that stays out until
 // after the Devpost submission.
 //
@@ -16,6 +16,12 @@
 
 export const SOUND_STORAGE_KEY = "pzmm_soundEnabled";
 export const SOUND_EVENTS = ["correct", "streak", "wrong", "fanfare"];
+// Sally chose voice sample 2 ("cheerful") for encouragement moments:
+// quiz correct answers, streaks, perfect finishes and big unlocks.
+export const ENCOURAGEMENT_SRC = new URL(
+  "./assets/encouragement-cheerful.mp3?v=20261222h",
+  import.meta.url,
+).href;
 
 // Note recipes: [frequency Hz, start offset s, decay s, peak gain].
 // Warm and quiet on purpose — a learning product for children, not an
@@ -61,7 +67,15 @@ export function createSoundPlayer(deps = {}) {
     deps.storage !== undefined ? deps.storage : safeLocalStorage();
   const createAudioContext =
     deps.createAudioContext || defaultCreateAudioContext;
+  const createAudio =
+    deps.createAudio ||
+    ((src) =>
+      typeof globalThis !== "undefined" &&
+      typeof globalThis.Audio === "function"
+        ? new globalThis.Audio(src)
+        : null);
   let context = null;
+  let encouragementAudio = null;
 
   let enabled = true;
   try {
@@ -103,6 +117,9 @@ export function createSoundPlayer(deps = {}) {
     }
     if (!enabled) {
       stopSpeaking();
+      try {
+        if (encouragementAudio) encouragementAudio.pause();
+      } catch {}
     }
     return enabled;
   }
@@ -247,11 +264,35 @@ export function createSoundPlayer(deps = {}) {
     }
   }
 
+  // Cheerful recorded encouragement (voice sample 2). Reused element,
+  // restarted from the beginning so rapid wins never overlap. Returns
+  // false when muted/unsupported so callers can fall back to tones.
+  function encourage() {
+    if (!enabled) return false;
+    try {
+      stopSpeaking();
+      if (!encouragementAudio) {
+        encouragementAudio = createAudio(ENCOURAGEMENT_SRC);
+      }
+      if (!encouragementAudio) return false;
+      encouragementAudio.pause();
+      encouragementAudio.currentTime = 0;
+      const played = encouragementAudio.play();
+      if (played && typeof played.catch === "function") {
+        played.catch(() => {});
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   return {
     isEnabled: () => enabled,
     setEnabled,
     toggle: () => setEnabled(!enabled),
     play,
+    encourage,
     speak,
     stopSpeaking,
   };

@@ -4,21 +4,21 @@
 // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
 // fetch-and-run-locally bridge that turns a peer URL into a runnable Session.
 
-import { parseHocon } from "./hocon.js?v=20261222g";
-import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType } from "./kernel.js?v=20261222g";
-import { LlmClient } from "./llm.js?v=20261222g";
-import { ToolSandbox } from "./sandbox.js?v=20261222g";
-import { TraceBus } from "./trace.js?v=20261222g";
-import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js?v=20261222g";
-import { runAgent } from "./runner.js?v=20261222g";
-import { McpClient } from "./mcp.js?v=20261222g";
-import { fallbackModel, normalizeModelName } from "./model.js?v=20261222g";
-import { interactionMessage } from "./cruse.js?v=20261222g";
-import { createTurnEventStream } from "./execution-stream.js?v=20261222g";
-import { TurnControl } from "./turn-control.js?v=20261222g";
-import { ActionRegistry, actionBindings, cloneData } from "./actions.js?v=20261222g";
-import { loadActionModule, registerRemoteActions } from "./action-transport.js?v=20261222g";
-import { randomUuid } from "./web-crypto.js?v=20261222g";
+import { parseHocon } from "./hocon.js?v=20261222h";
+import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType } from "./kernel.js?v=20261222h";
+import { LlmClient } from "./llm.js?v=20261222h";
+import { ToolSandbox } from "./sandbox.js?v=20261222h";
+import { TraceBus } from "./trace.js?v=20261222h";
+import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js?v=20261222h";
+import { runAgent } from "./runner.js?v=20261222h";
+import { McpClient } from "./mcp.js?v=20261222h";
+import { fallbackModel, normalizeModelName } from "./model.js?v=20261222h";
+import { interactionMessage } from "./cruse.js?v=20261222h";
+import { createTurnEventStream } from "./execution-stream.js?v=20261222h";
+import { TurnControl } from "./turn-control.js?v=20261222h";
+import { ActionRegistry, actionBindings, cloneData } from "./actions.js?v=20261222h";
+import { loadActionModule, registerRemoteActions } from "./action-transport.js?v=20261222h";
+import { randomUuid } from "./web-crypto.js?v=20261222h";
 
 function normOrigin(url) {
   try { return new URL(url).origin; } catch { return String(url || ""); }
@@ -157,7 +157,7 @@ export class Engine {
 
   // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
   async enableLangChain() {
-    const mod = await import("./generated/agent-runner.bundle.js?v=20261222g");
+    const mod = await import("./generated/agent-runner.bundle.js?v=20261222h");
     this.agentRunner = mod.runAgentLangChain || mod.default;
     return this.agentRunner;
   }

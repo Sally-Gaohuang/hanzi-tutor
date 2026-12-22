@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222g";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222g";
-import { familyIds } from "./family-components.js?v=20261222g";
-import { WorkshopGame } from "./workshop.js?v=20261222g";
-import TEXT from "./workshop-text.js?v=20261222g";
-import { sound } from "./sound.js?v=20261222g";
-import { initQa } from "./qa.js?v=20261222g";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222h";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222h";
+import { familyIds } from "./family-components.js?v=20261222h";
+import { WorkshopGame } from "./workshop.js?v=20261222h";
+import TEXT from "./workshop-text.js?v=20261222h";
+import { sound } from "./sound.js?v=20261222h";
+import { initQa } from "./qa.js?v=20261222h";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222g";
+} from "./workshop-data.js?v=20261222h";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -558,15 +558,11 @@ export function submitAnswer(answer) {
   if (quiz.index >= QUIZ_LENGTH) {
     quiz.finished = true;
   }
-  // 答题语音：答对说「恭喜你答对了」，答错轻轻一声 "Uh oh"；
-  // 没有语音合成时用合成音兜底。全局静音开关由 sound 内部处理。
+  // 答题语音：答对播 Sally 选的 cheerful 鼓励声（样本2），答错轻轻
+  // 一声 "Uh oh"；录音播不了时用合成音兜底。静音由 sound 内部处理。
   const scoreNow = quiz.answers.filter((a) => a.correct).length;
   if (correct) {
-    const phrase =
-      quiz.finished && scoreNow === QUIZ_LENGTH
-        ? "恭喜你答对了，全部答对！"
-        : "恭喜你答对了";
-    if (!sound.speak(phrase, { lang: "zh-CN", rate: 0.85 })) {
+    if (!sound.encourage()) {
       sound.play(quiz.finished && scoreNow === QUIZ_LENGTH ? "fanfare" : "correct");
     }
   } else if (!sound.speak("Uh oh", { lang: "en-US", rate: 0.9, pitch: 1.1 })) {
@@ -645,9 +641,13 @@ export function startFamilyRace(familyId) {
 
 // Race feedback tones: ding per correct build, soft low tone per miss,
 // fanfare for a perfect 5/5 finish.
+function playEncouragement() {
+  if (!sound.encourage()) sound.play("fanfare");
+}
+
 function playRaceSound(result) {
   if (result.finished && result.correctCount === result.total) {
-    sound.play("fanfare");
+    playEncouragement();
   } else if (result.correct) {
     sound.play("correct");
   } else {
@@ -788,10 +788,10 @@ function playFinishSound(result, before) {
     (before && !before.stage2 && result.stage2Unlocked === true) ||
     (before && !before.stage3 && result.stage3Unlocked === true);
   if (result.stars === 3 || newlyUnlocked) {
-    sound.play("fanfare");
+    playEncouragement();
   } else if (result.stage === 3) {
     if (result.correctCount >= 8) {
-      sound.play("fanfare");
+      playEncouragement();
     } else if (result.correctCount >= 5) {
       sound.play("correct");
     } else {
@@ -2737,7 +2737,8 @@ export function submitWorkshopAnswer(answer) {
     return { ...result, version };
   }
   if (result.correct) {
-    sound.play(result.streakAwarded ? "streak" : "correct");
+    if (result.streakAwarded) playEncouragement();
+    else sound.play("correct");
     if (result.streakAwarded) {
       showWorkshopToast(TEXT.P4.STREAK_3_TOAST);
     }
