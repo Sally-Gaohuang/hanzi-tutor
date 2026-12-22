@@ -5,19 +5,19 @@
 // the origin's published network, compiles it, mounts the themeable UI, and is
 // ready to run — entirely in the browser, with no agent server.
 
-export { Engine } from "./engine.js?v=20261222i";
-export { TraceBus } from "./trace.js?v=20261222i";
-export { mountApp } from "./ui.js?v=20261222i";
-export { AgentNetwork, validateNetwork, ChatMessageType } from "./kernel.js?v=20261222i";
-export { parseHocon } from "./hocon.js?v=20261222i";
-export { ActionRegistry } from "./actions.js?v=20261222i";
+export { Engine } from "./engine.js?v=20261222j";
+export { TraceBus } from "./trace.js?v=20261222j";
+export { mountApp } from "./ui.js?v=20261222j";
+export { AgentNetwork, validateNetwork, ChatMessageType } from "./kernel.js?v=20261222j";
+export { parseHocon } from "./hocon.js?v=20261222j";
+export { ActionRegistry } from "./actions.js?v=20261222j";
 
-import { Engine } from "./engine.js?v=20261222i";
-import { TraceBus } from "./trace.js?v=20261222i";
-import { mountApp } from "./ui.js?v=20261222i";
-import { getSelectedByokProfile, loadTabByokSetup } from "./byok.js?v=20261222i";
-import { OpenRouterConnect } from "./openrouter-connect.js?v=20261222i";
-import { OtariConnect } from "./otari-connect.js?v=20261222i";
+import { Engine } from "./engine.js?v=20261222j";
+import { TraceBus } from "./trace.js?v=20261222j";
+import { mountApp } from "./ui.js?v=20261222j";
+import { getSelectedByokProfile, loadTabByokSetup } from "./byok.js?v=20261222j";
+import { OpenRouterConnect } from "./openrouter-connect.js?v=20261222j";
+import { OtariConnect } from "./otari-connect.js?v=20261222j";
 
 export async function boot(rootSelector = "#app", opts = {}) {
   // Finish an OpenRouter or Otari sign-in first. It takes the one-time code out of the

@@ -3,7 +3,7 @@
 // search shows popular questions first with 查看全部100; list renders
 // 20 at a time so the page never dumps 2700 DOM nodes.
 import { QA_CATEGORIES, QA_FAMILIES, QA_CHARS, loadQaBank, searchQa }
-  from "./qa-data.js?v=20261222i";
+  from "./qa-data.js?v=20261222j";
 
 const PAGE = 20;
 let bank = null;
@@ -19,7 +19,7 @@ function chips(box, items, active, onPick) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "qa-chip" + (item === active ? " qa-chip-active" : "");
-    chip.textContent = item;
+    chip.textContent = item.replace(/^[A-J]\s+/, "");
     chip.setAttribute("aria-pressed", String(item === active));
     chip.addEventListener("click", () => onPick(item));
     box.appendChild(chip);
@@ -90,7 +90,7 @@ function renderQa() {
     card.appendChild(button);
     const hints = document.createElement("p");
     hints.className = "qa-hints";
-    hints.textContent = `${entry.category} · ${entry.family}家族 · 关键词：${entry.keywords.slice(0, 5).join("、")}`;
+    hints.textContent = `${entry.category.replace(/^[A-J]\s+/, "")} · ${entry.family}家族`;
     card.appendChild(hints);
     if (expanded) {
       const answer = document.createElement("p");

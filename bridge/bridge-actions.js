@@ -5,7 +5,7 @@
 //
 // This site shares only its read of the character bank and the page's facts. The quiz
 // is the visitor's own progress on this page, so no partner can start or mark it.
-import { CHARACTER_BANK } from "../bank.js?v=20261222i";
+import { CHARACTER_BANK } from "../bank.js?v=20261222j";
 
 /**
  * Shares this site's read with the partner sites that call its network.

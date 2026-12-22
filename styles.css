@@ -2864,3 +2864,28 @@ img {
 .qa-answer { margin: 0.7rem 0 0; padding-top: 0.7rem; border-top: 1px dashed #bfe3dd; line-height: 1.7; color: #2f2a1a; }
 
 .qa-more { margin-top: 0.9rem; padding: 0.7rem 1.6rem; border: 2px solid #c9a227; border-radius: 999px; background: #14665a; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+/* 汉字问答 clean mobile redesign (Sally screenshot style) */
+#assistant{max-width:760px;margin:18px auto 0;padding:0 2px}
+#assistant .assistant-hero{position:relative;padding:30px 18px 18px;border:1px solid #ead9ae;border-radius:18px;background:linear-gradient(180deg,#fffdf6,#fff8e9);box-shadow:0 4px 14px rgba(120,72,0,.08)}
+#assistant .assistant-seal{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:42px;height:34px;margin:0;border-radius:0 0 12px 12px;font-size:20px;box-shadow:none}
+#assistant .assistant-hero h2{font-size:30px;letter-spacing:3px;text-shadow:none}
+#assistant .assistant-en{font-size:10px;letter-spacing:3px}
+#assistant .assistant-intro{margin-top:10px;font-size:14px;line-height:1.65;color:#5f5745}
+#assistant .qa-search-row{display:block;margin:14px 0 12px}
+#assistant .qa-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#assistant #qa-search{width:100%;box-sizing:border-box;padding:13px 18px;border:1.5px solid #7fc4b8;border-radius:999px;background:#fff;font-size:16px}
+#assistant .qa-filter{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#assistant .qa-filter-label{flex:0 0 auto;font-size:13px;font-weight:800;color:#8a6d1f}
+#assistant .qa-categories{flex:1;display:flex;flex-wrap:nowrap;gap:7px;margin:0;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#assistant .qa-categories::-webkit-scrollbar{display:none}
+#assistant .qa-chip{flex:0 0 auto;padding:7px 13px;border:1px solid #bfe3dd;background:#fff;color:#14665a;font-size:14px;box-shadow:none}
+#assistant .qa-chip-active{background:#14665a;color:#fff;border-color:#14665a}
+#assistant .qa-count{margin:8px 2px 10px;font-size:13px;color:#8a7d63}
+#assistant .qa-list{gap:9px}
+#assistant .qa-card{padding:13px 15px;border:1px solid #e7ddc4;border-left:4px solid #d9a441;border-radius:13px;box-shadow:none}
+#assistant .qa-question{font-size:16px;line-height:1.45}
+#assistant .qa-hints{font-size:12px;color:#9a8d70}
+#assistant .qa-answer{font-size:15px;line-height:1.75}
+#assistant .qa-more{display:block;margin:14px auto 0;padding:10px 24px}
+@media(max-width:520px){#assistant{margin-top:14px}#assistant .assistant-hero{padding:28px 14px 16px}#assistant .assistant-hero h2{font-size:27px}}
