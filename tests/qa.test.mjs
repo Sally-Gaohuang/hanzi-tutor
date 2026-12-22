@@ -131,3 +131,11 @@ test("qa bank: GPT R2 must-fix classes validated bank-wide", () => {
     if (e.id.endsWith("-F7") && /描写句/.test(e.question)) assert.match(e.answer, /怎么样/, e.id);
   }
 });
+
+
+test("qa exact-char all-100 filter is exactly 100 (请 is not 183)", async () => {
+  const exact = searchQa(bank, "请").filter((e) => e.char === "请");
+  assert.equal(exact.length, 100);
+  const ui = await readFile(new URL("../qa.js", import.meta.url), "utf8");
+  assert.match(ui, /results\.filter\(\(e\) => e\.char === keyword\)/);
+});

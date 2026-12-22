@@ -11,9 +11,9 @@
 // ?v= cache-busting query in index.html), or the browser executes script.js
 // twice: every click handler registers twice, so toggles open-then-close in
 // one click and progression handlers fight each other. Bump both together.
-import { App } from "./script.js?v=20261222f";
-import { characterIds } from "./bank.js?v=20261222f";
-import { loadQaBank, searchQa } from "./qa-data.js?v=20261222f";
+import { App } from "./script.js?v=20261222g";
+import { characterIds } from "./bank.js?v=20261222g";
+import { loadQaBank, searchQa } from "./qa-data.js?v=20261222g";
 
 export const CHARACTER_IDS = characterIds();
 
@@ -404,7 +404,7 @@ class SiteActions {
   static startWorkshopLevelAction() {
     return {
       name: "start_workshop_level",
-      description: "Start a workshop level, only when the visitor asks. Stage 1 archive, 2 wheel, 3 workshop (60 seconds, 10 questions). A new level replaces any level in progress. Omit family and difficulty for stage 3.",
+      description: "Start a workshop level, only when the visitor asks. Stage 1 archive, 2 wheel, 3 workshop (120 seconds, 10 questions). A new level replaces any level in progress. Omit family and difficulty for stage 3.",
       // "write" runs immediately. Use it only for changes the visitor can undo on the page.
       effect: "write",
       inputSchema: {

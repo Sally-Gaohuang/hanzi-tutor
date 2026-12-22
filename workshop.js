@@ -8,7 +8,7 @@
 // Stage 2 声旁转盘 — spin the outer ring to a radical, form the character,
 // then answer what the radical means. 骂 never appears here: it needs
 // two 口 and one spin can only land on one radical.
-// Stage 3 造字工坊 — 60 seconds, 10 questions: drag radical(s) + phonetic
+// Stage 3 造字工坊 — 120 seconds, 10 questions: drag radical(s) + phonetic
 // to build the shown character, then answer what the radical means.
 // 骂 needs 口 dragged twice (two 口 tiles, like 朋 needs two 月 in the
 // race game). 刨 is taught in the 马 family in Stage 1 although its
@@ -32,7 +32,7 @@
 // 马 adds 刂). 木, 钅 and 贝 belong to no character, so they unlock with the
 // Stage-1 completion bonus, when all five easy levels are passed — otherwise
 // the gallery could never complete.
-import TEXT from "./workshop-text.js?v=20261222f";
+import TEXT from "./workshop-text.js?v=20261222g";
 import {
   FAMILIES,
   FAMILY_ORDER,
@@ -44,7 +44,7 @@ import {
   workshopCharById,
   allRadicalMeanings,
   collectibleRadicalsForFamily,
-} from "./workshop-data.js?v=20261222f";
+} from "./workshop-data.js?v=20261222g";
 
 export const DIFFICULTIES = ["easy", "normal", "hard"];
 export const DIFFICULTY_CONFIG = {
@@ -54,7 +54,7 @@ export const DIFFICULTY_CONFIG = {
 };
 export const LEVEL_QUESTIONS = 5;
 export const CHALLENGE_QUESTIONS = 10;
-export const CHALLENGE_SECONDS = 60;
+export const CHALLENGE_SECONDS = 120;
 export const POINTS = {
   first: 10,
   retry: 5,
@@ -333,6 +333,39 @@ export class WorkshopGame {
     return progress[familyId][DIFFICULTIES[order - 1]].completed;
   }
 
+  /** Exact next unlock requirement, so locked cards can say what remains. */
+  unlockProgress(stage) {
+    if (stage === 2) {
+      const missing = FAMILY_ORDER.filter(
+        (familyId) => !this.state.stage1[familyId].easy.completed,
+      );
+      return {
+        stage, unlocked: this.state.stage2Unlocked,
+        requirement: "阶段一 5 个家族简单关全部过关",
+        done: FAMILY_ORDER.length - missing.length,
+        total: FAMILY_ORDER.length, missing,
+      };
+    }
+    if (stage === 3) {
+      const missing = FAMILY_ORDER.filter(
+        (familyId) => !this.state.stage2[familyId].normal.completed,
+      );
+      return {
+        stage, unlocked: this.state.stage3Unlocked,
+        requirement: "阶段二 5 个家族普通关全部过关（只过简单关还不够）",
+        done: FAMILY_ORDER.length - missing.length,
+        total: FAMILY_ORDER.length, missing,
+      };
+    }
+    return { stage, unlocked: true, requirement: "", done: 0, total: 0, missing: [] };
+  }
+
+  unlockReason(stage) {
+    const p = this.unlockProgress(stage);
+    if (p.unlocked) return "";
+    return `解锁条件：${p.requirement}。现在完成 ${p.done} / ${p.total}，还差：${p.missing.join("、")} 家族。`;
+  }
+
   stageUnlocked(stage) {
     if (stage === 1) {
       return true;
@@ -363,6 +396,8 @@ export class WorkshopGame {
       badgeCraftMaster: this.state.badgeCraftMaster,
       stage2Unlocked: this.state.stage2Unlocked,
       stage3Unlocked: this.state.stage3Unlocked,
+      stage2Unlock: this.unlockProgress(2),
+      stage3Unlock: this.unlockProgress(3),
       unlockedRadicals: [...this.state.unlockedRadicals],
       unlockedRadicalCount: this.state.unlockedRadicals.length,
       radicalTotal: RADICALS.length,
@@ -617,17 +652,17 @@ export class WorkshopGame {
     if (!this.stageUnlocked(stage)) {
       return {
         ok: false,
-        reason:
-          stage === 2
-            ? TEXT.GLOBAL.LOCK_LEVEL_BODY
-            : TEXT.GLOBAL.LOCK_LEVEL_BODY,
+        reason: this.unlockReason(stage),
         field: "stage",
       };
     }
     if (!this.levelUnlocked(stage, familyId, difficulty)) {
       return {
         ok: false,
-        reason: TEXT.GLOBAL.LOCK_LEVEL_BODY,
+        reason: !this.familyUnlocked(stage, familyId)
+          ? stage === 2 ? this.unlockReason(2)
+            : `先过${FAMILY_ORDER[FAMILY_ORDER.indexOf(familyId)-1]}家族简单关，才能打开${familyId}家族。`
+          : `先过${familyId}家族${difficulty === "normal" ? "简单" : "普通"}关，才能打开这一关。`,
         field: "difficulty",
       };
     }
@@ -1187,12 +1222,14 @@ export class WorkshopGame {
 
   startChallenge() {
     if (!this.state.stage3Unlocked) {
-      return { ok: false, reason: TEXT.GLOBAL.LOCK_LEVEL_BODY, field: "stage" };
+      return { ok: false, reason: this.unlockReason(3), field: "stage" };
     }
-    const pool = shuffle(allWorkshopChars(), this.rng).slice(
-      0,
-      CHALLENGE_QUESTIONS,
-    );
+    const collected = new Set(this.state.charCards);
+    const missingFirst = shuffle(
+      allWorkshopChars().filter((c) => !collected.has(c.id)), this.rng);
+    const rest = shuffle(
+      allWorkshopChars().filter((c) => collected.has(c.id)), this.rng);
+    const pool = [...missingFirst, ...rest].slice(0, CHALLENGE_QUESTIONS);
     const questions = pool.map((char) => ({
       char: char.id,
       pinyin: char.pinyin,
@@ -1664,6 +1701,8 @@ export class WorkshopGame {
       stage: 3,
       correctCount,
       total: session.questions.length,
+      attempted: session.questions.filter((q) => q.resolved).length,
+      completedAll: session.questions.every((q) => q.resolved) && !timedOut,
       timedOut,
       scoreBreakdown: {
         base: session.firstCorrect * POINTS.first,

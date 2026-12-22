@@ -3,7 +3,7 @@
 // search shows popular questions first with 查看全部100; list renders
 // 20 at a time so the page never dumps 2700 DOM nodes.
 import { QA_CATEGORIES, QA_FAMILIES, QA_CHARS, loadQaBank, searchQa }
-  from "./qa-data.js?v=20261222f";
+  from "./qa-data.js?v=20261222g";
 
 const PAGE = 20;
 let bank = null;
@@ -35,10 +35,10 @@ function renderQa() {
   const input = document.getElementById("qa-search");
   if (!catBox || !listBox) return;
   chips(catBox, QA_CATEGORIES, activeCategory, (c) => {
-    activeCategory = c; shown = PAGE; renderQa();
+    activeCategory = c; shown = PAGE; showAllForChar = false; renderQa();
   });
   if (famBox) chips(famBox, QA_FAMILIES, activeFamily, (f) => {
-    activeFamily = f; shown = PAGE; renderQa();
+    activeFamily = f; shown = PAGE; showAllForChar = false; renderQa();
   });
   if (!bank) {
     if (countBox) countBox.textContent = "正在打开问答题库…";
@@ -49,6 +49,11 @@ function renderQa() {
   const singleChar = keyword.length === 1 && QA_CHARS.includes(keyword)
     && activeCategory === "全部" && activeFamily === "全部家族";
   let popularOnly = false;
+  if (singleChar && showAllForChar) {
+    // “全部100” means this character's own 100 — not other entries that
+    // merely mention it in keywords/answers (请 used to show 183).
+    results = results.filter((e) => e.char === keyword);
+  }
   if (singleChar && !showAllForChar) {
     const popular = results.filter((e) => e.char === keyword && e.popular);
     if (popular.length) { results = popular; popularOnly = true; }
@@ -58,7 +63,9 @@ function renderQa() {
       ? "没有找到。换一个字或词试试，比如：跑、pao、意思、组词。"
       : popularOnly
         ? `「${keyword}」热门问题 ${results.length} 个，点问题看答案。`
-        : `找到 ${results.length} 个问题，点问题看答案。`;
+        : singleChar && showAllForChar
+          ? `「${keyword}」全部 ${results.length} 个问题，点问题看答案。`
+          : `找到 ${results.length} 个问题，点问题看答案。`;
   }
   listBox.replaceChildren();
   for (const entry of results.slice(0, shown)) {

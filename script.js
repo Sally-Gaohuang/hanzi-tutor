@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222f";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222f";
-import { familyIds } from "./family-components.js?v=20261222f";
-import { WorkshopGame } from "./workshop.js?v=20261222f";
-import TEXT from "./workshop-text.js?v=20261222f";
-import { sound } from "./sound.js?v=20261222f";
-import { initQa } from "./qa.js?v=20261222f";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222g";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222g";
+import { familyIds } from "./family-components.js?v=20261222g";
+import { WorkshopGame } from "./workshop.js?v=20261222g";
+import TEXT from "./workshop-text.js?v=20261222g";
+import { sound } from "./sound.js?v=20261222g";
+import { initQa } from "./qa.js?v=20261222g";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222f";
+} from "./workshop-data.js?v=20261222g";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -847,10 +847,10 @@ function wsStars(star) {
   return "★".repeat(star) + "☆".repeat(3 - star);
 }
 
-function wsLockModal() {
+function wsLockModal(stage) {
   openWorkshopModal({
     title: TEXT.GLOBAL.LOCK_LEVEL_TITLE,
-    body: TEXT.GLOBAL.LOCK_LEVEL_BODY,
+    body: typeof stage === "string" ? stage : stage ? workshopGame.unlockReason(stage) : TEXT.GLOBAL.LOCK_LEVEL_BODY,
     buttons: [
       { label: TEXT.GLOBAL.BTN_KNOW, primary: true, onClick: () => {} },
     ],
@@ -1244,13 +1244,13 @@ function renderLevelCards(parent, stage, familyId) {
     );
     card.append(stars);
     if (!unlocked) {
-      card.append(element("p", TEXT.GLOBAL.LOCK_LEVEL_TITLE, "workshop-muted"));
+      card.append(element("p", difficulty === "normal" ? "🔒 先过简单关" : "🔒 先过普通关", "workshop-muted"));
     }
     card.addEventListener("click", () => {
       if (unlocked) {
         startWorkshopLevel(stage, familyId, difficulty);
       } else {
-        wsLockModal();
+        wsLockModal(`先过${familyId}家族${difficulty === "normal" ? "简单" : "普通"}关，才能打开这一关。`);
       }
     });
     parent.append(card);
@@ -1276,13 +1276,17 @@ function renderFamilyCards(parent, stage, onSelect) {
     card.append(element("h3", `${family.id} ${family.pinyin}`));
     card.append(element("p", wsStars(best), "stars"));
     if (!unlocked) {
-      card.append(element("p", TEXT.GLOBAL.LOCK_LEVEL_TITLE, "workshop-muted"));
+      const prev = FAMILY_ORDER[FAMILY_ORDER.indexOf(familyId) - 1];
+      card.append(element("p", stage === 2 ? `🔒 ${workshopGame.unlockReason(2)}` : `🔒 先过${prev}家族简单关`, "workshop-muted"));
     }
     card.addEventListener("click", () => {
       if (unlocked) {
         onSelect(familyId);
+      } else if (stage === 2) {
+        wsLockModal(2);
       } else {
-        wsLockModal();
+        const prev = FAMILY_ORDER[FAMILY_ORDER.indexOf(familyId) - 1];
+        wsLockModal(`先过${prev}家族简单关，才能打开${familyId}家族。`);
       }
     });
     parent.append(card);
@@ -1427,13 +1431,13 @@ function renderWorkshopP1(view) {
   );
   stage2.append(element("h3", TEXT.P1.CARD_STAGE2_TITLE));
   if (!workshopGame.state.stage2Unlocked) {
-    stage2.append(element("p", TEXT.GLOBAL.LOCK_LEVEL_TITLE, "workshop-muted"));
+    stage2.append(element("p", `🔒 ${workshopGame.unlockReason(2)}`, "workshop-muted"));
   }
   stage2.addEventListener("click", () => {
     if (workshopGame.state.stage2Unlocked) {
       showWorkshop("P6");
     } else {
-      wsLockModal();
+      wsLockModal(2);
     }
   });
   view.append(stage2);
@@ -1444,13 +1448,13 @@ function renderWorkshopP1(view) {
   );
   stage3.append(element("h3", TEXT.P1.CARD_STAGE3_TITLE));
   if (!workshopGame.state.stage3Unlocked) {
-    stage3.append(element("p", TEXT.GLOBAL.LOCK_LEVEL_TITLE, "workshop-muted"));
+    stage3.append(element("p", `🔒 ${workshopGame.unlockReason(3)}`, "workshop-muted"));
   }
   stage3.addEventListener("click", () => {
     if (workshopGame.state.stage3Unlocked) {
       showWorkshop("P8");
     } else {
-      wsLockModal();
+      wsLockModal(3);
     }
   });
   view.append(stage3);
@@ -1501,7 +1505,7 @@ function renderWorkshopP2(view) {
         if (workshopGame.state.stage2Unlocked) {
           showWorkshop("P6");
         } else {
-          wsLockModal();
+          wsLockModal(2);
         }
       },
       "workshop-btn-primary workshop-go-wheel",
@@ -2214,14 +2218,18 @@ function renderWorkshopP10(view) {
     );
     return;
   }
-  view.append(element("h3", TEXT.P10.PAGE_TITLE));
+  view.append(element("h3", result.timedOut ? TEXT.P10.TIMEOUT_TITLE : TEXT.P10.PAGE_TITLE));
   view.append(
     element(
       "p",
       TEXT.P10.ANSWER_COUNT.replace("X", String(result.correctCount)),
     ),
   );
-  view.append(element("p", TEXT.P10.FINISH_TEXT));
+  view.append(element("p",
+    result.timedOut ? TEXT.P10.TIMEOUT_TEXT
+      : result.correctCount >= 8 ? TEXT.P10.FINISH_TEXT
+      : result.correctCount >= 5 ? TEXT.P10.GOOD_TEXT
+      : TEXT.P10.TRY_TEXT));
   renderScoreLines(view, result.scoreBreakdown);
   const unlockedRow = unlockedCardsRow(result);
   if (unlockedRow) {
@@ -2364,6 +2372,9 @@ function renderWorkshopPD(view) {
       tile.append(
         element("div", `${card.familyId} 家族`, "char-card-tile-pinyin"),
       );
+      tile.append(element("div",
+        card.char === "骂" ? "去阶段三造出来" : "答对这个字收集",
+        "char-card-tile-example"));
     }
     grid.append(tile);
   }

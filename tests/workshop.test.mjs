@@ -526,14 +526,14 @@ describe("Stage 3 workshop", () => {
     game.session.index = 0;
   }
 
-  it("the challenge is locked until Stage 3 unlocks, and has 10 questions in 60 s", () => {
+  it("the challenge is locked until Stage 3 unlocks, and has 10 questions in 120 s", () => {
     const game = newGame();
     assert.equal(game.startChallenge().ok, false);
     game.state.stage3Unlocked = true;
     const start = game.startChallenge();
     assert.equal(start.ok, true);
     assert.equal(game.session.questions.length, 10);
-    assert.ok(game.challengeSecondsLeft() > 59);
+    assert.ok(game.challengeSecondsLeft() > 119);
   });
 
   it("the tray holds the radicals the targets need plus 2 distractors", () => {
@@ -639,12 +639,12 @@ describe("Stage 3 workshop", () => {
     assert.deepEqual(cleared.build, { radicals: [], phonetic: null });
   });
 
-  it("the challenge times out after 60 s and the unfinished question goes to the wrong book", () => {
+  it("the challenge times out after 120 s and the unfinished question goes to the wrong book", () => {
     const game = newGame();
     game.state.stage3Unlocked = true;
     game.startChallenge();
     const first = game.session.questions[0].char;
-    game._advance(61_000);
+    game._advance(121_000);
     assert.equal(game.challengeSecondsLeft(), 0);
     const finished = game.expireChallenge();
     assert.equal(finished.finished, true);
@@ -800,5 +800,23 @@ describe("persistence and special cases", () => {
     assert.equal(game.spin("氵").ok, false);
     assert.equal(game.submitBuild().ok, false);
     assert.equal(game.answerChallengeMeaning("水").ok, false);
+  });
+});
+
+
+describe("test-feedback optimisations", () => {
+  it("unlock progress names the exact remaining families", () => {
+    const game = newGame();
+    passLevel(game, 1, "包", "easy");
+    assert.deepEqual(game.unlockProgress(2).missing, ["青", "尧", "巴", "马"]);
+    assert.match(game.unlockReason(3), /普通关全部过关/);
+    assert.match(game.unlockReason(3), /只过简单关还不够/);
+  });
+  it("stage 3 prioritises uncollected cards so the last card is reachable", () => {
+    const game = newGame();
+    game.state.stage3Unlocked = true;
+    game.state.charCards = allWorkshopChars().map((c) => c.id).filter((id) => id !== "骂");
+    game.startChallenge();
+    assert.equal(game.session.questions[0].char, "骂");
   });
 });

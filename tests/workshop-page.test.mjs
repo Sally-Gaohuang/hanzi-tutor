@@ -31,7 +31,7 @@ globalThis.document = StubDocument.fromHtml(
 );
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js?v=20261222f"); // same URL site-actions.js imports
+const { App } = await import("../script.js?v=20261222g"); // same URL site-actions.js imports
 
 after(() => {
   App.page.stopRaceTimer();
@@ -280,7 +280,7 @@ test("agent actions: the workshop actions are offered and refuse locked levels",
   });
   assert.equal(locked.status, "succeeded");
   assert.equal(locked.result.ok, false);
-  assert.match(locked.result.reason, /请先完成上一关/);
+  assert.match(locked.result.reason, /解锁条件：阶段一 5 个家族简单关全部过关/);
 
   // An unknown family never reaches the page: the tool schema rejects it.
   await assert.rejects(
