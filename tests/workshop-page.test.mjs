@@ -31,7 +31,7 @@ globalThis.document = StubDocument.fromHtml(
 );
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js?v=20261222d"); // same URL site-actions.js imports
+const { App } = await import("../script.js?v=20261222e"); // same URL site-actions.js imports
 
 after(() => {
   App.page.stopRaceTimer();
@@ -188,8 +188,12 @@ function playLevel(stage, familyId, difficulty) {
     if (stage === 2) {
       const state = wsState();
       const valid = state.session.ring.find((radical) =>
-        familyLearnChars(familyId).some((member) => member.radical === radical),
-      );
+        familyLearnChars(familyId).some((member) => member.radical === radical) &&
+          !(state.session.usedRadicals || []).includes(radical),
+      ) ||
+        state.session.ring.find(
+          (radical) => radical !== (state.session.usedRadicals || []).at(-1),
+        );
       const spin = App.page.spinWorkshopWheel(valid);
       assert.equal(spin.ok, true, JSON.stringify(spin));
     }
@@ -359,7 +363,7 @@ test("page: the Bao family page shows the four-panel comic, other families do no
   assert.match(viewText(), /阶段一 偏旁档案馆/);
 });
 
-test("agent flow: the wheel refuses an invalid spin, then plays a level", async () => {
+test("agent flow: the wheel refuses an off-wheel spin, then plays a level", async () => {
   for (const familyId of ["青", "尧", "巴", "马"]) {
     playLevel(1, familyId, "easy");
   }
@@ -375,14 +379,14 @@ test("agent flow: the wheel refuses an invalid spin, then plays a level", async 
   assert.equal(started.result.ok, true);
 
   const state = wsState();
-  const invalid = state.session.ring.find(
-    (radical) =>
-      !familyLearnChars("包").some((member) => member.radical === radical),
+  // The 包 wheel carries only 包 radicals — no 口（两个口）overflow label.
+  assert.deepEqual(
+    [...state.session.ring].sort(),
+    ["氵", "扌", "足", "火", "衤"].sort(),
   );
-  const failed = await call("spin_wheel", { radical: invalid });
+  const failed = await call("spin_wheel", { radical: "爪" });
   assert.equal(failed.status, "succeeded");
   assert.equal(failed.result.ok, false);
-  assert.equal(failed.result.reason, TEXT.P7.TOAST_SPIN_FAIL);
 
   const spun = await call("spin_wheel", { radical: "氵" });
   assert.equal(spun.status, "succeeded");
@@ -394,8 +398,12 @@ test("agent flow: the wheel refuses an invalid spin, then plays a level", async 
   while (!wsState().session.finished) {
     const current = wsState();
     const valid = current.session.ring.find((radical) =>
-      familyLearnChars("包").some((member) => member.radical === radical),
-    );
+      familyLearnChars("包").some((member) => member.radical === radical) &&
+        !(current.session.usedRadicals || []).includes(radical),
+    ) ||
+      current.session.ring.find(
+        (radical) => radical !== (current.session.usedRadicals || []).at(-1),
+      );
     App.page.spinWorkshopWheel(valid);
     result = answerCurrentCorrectly();
     if (!result.finished) {

@@ -31,7 +31,7 @@
 // 马 adds 刂). 木, 钅 and 贝 belong to no character, so they unlock with the
 // Stage-1 completion bonus, when all five easy levels are passed — otherwise
 // the gallery could never complete.
-import TEXT from "./workshop-text.js?v=20261222d";
+import TEXT from "./workshop-text.js?v=20261222e";
 import {
   FAMILIES,
   FAMILY_ORDER,
@@ -42,7 +42,7 @@ import {
   workshopCharById,
   allRadicalMeanings,
   collectibleRadicalsForFamily,
-} from "./workshop-data.js?v=20261222d";
+} from "./workshop-data.js?v=20261222e";
 
 export const DIFFICULTIES = ["easy", "normal", "hard"];
 export const DIFFICULTY_CONFIG = {
@@ -304,11 +304,16 @@ export class WorkshopGame {
     if (index < 0) {
       return false;
     }
-    if (index === 0) {
-      return stage === 1 || this.state.stage2Unlocked;
+    if (stage === 2) {
+      // Stage 2 itself only opens after every Stage-1 easy level passes,
+      // so do not lock its families again one by one: 青 (and the rest)
+      // must be reachable without first replaying 包 on the wheel.
+      return this.state.stage2Unlocked;
     }
-    const progress = stage === 1 ? this.state.stage1 : this.state.stage2;
-    return progress[FAMILY_ORDER[index - 1]].easy.completed;
+    if (index === 0) {
+      return true;
+    }
+    return this.state.stage1[FAMILY_ORDER[index - 1]].easy.completed;
   }
 
   levelUnlocked(stage, familyId, difficulty) {
@@ -538,7 +543,9 @@ export class WorkshopGame {
       session.difficulty,
     );
     view.question = session.index + 1;
-    view.total = session.questions.length;
+    // Wheel questions are created one spin at a time, so the level total
+    // is totalQuestions (5), not however many have been spun so far.
+    view.total = session.totalQuestions;
     view.score = this.state.totalScore;
     view.streak = this.state.currentStreak;
     if (session.kind === "wheel") {
@@ -639,6 +646,7 @@ export class WorkshopGame {
       finished: false,
       spunChar: null,
       ring: kind === "wheel" ? this.buildWheelRing(familyId) : null,
+      usedRadicals: [],
       // V1: cards newly collected this session, and the best run of
       // consecutive first-try correct answers (for the share image).
       unlockedCards: [],
@@ -657,17 +665,14 @@ export class WorkshopGame {
   }
 
   buildWheelRing(familyId) {
+    // Only this family's own radicals belong on its wheel. Random
+    // distractors from other families (notably the long “口（两个口）”
+    // label, which belongs to 骂 in Stage 3 only) overflowed the disc
+    // and taught the wrong pairing, so they are no longer added.
     const valid = [
       ...new Set(familyLearnChars(familyId).map((member) => member.radical)),
     ];
-    const allRadicals = [
-      ...new Set(allWorkshopChars().map((entry) => entry.radical)),
-    ];
-    const invalid = shuffle(
-      allRadicals.filter((radical) => !valid.includes(radical)),
-      this.rng,
-    ).slice(0, 2);
-    return shuffle([...valid, ...invalid], this.rng);
+    return shuffle([...valid], this.rng);
   }
 
   /**
@@ -699,6 +704,23 @@ export class WorkshopGame {
     if (!formed) {
       return { ok: false, reason: TEXT.P7.TOAST_SPIN_FAIL, field: "radical" };
     }
+    // No repeats within a level: each radical forms its character once.
+    // 尧 has only 4 radicals for 5 questions, so once all have been used
+    // the ring refills — except the one just used, to avoid an immediate
+    // repeat of the same character.
+    session.usedRadicals = session.usedRadicals || [];
+    if (session.usedRadicals.length >= session.ring.length) {
+      const last = session.usedRadicals[session.usedRadicals.length - 1];
+      session.usedRadicals = last ? [last] : [];
+    }
+    if (session.usedRadicals.includes(radical)) {
+      return {
+        ok: false,
+        reason: "这个偏旁已经转过了，换一个偏旁试试！",
+        field: "radical",
+      };
+    }
+    session.usedRadicals.push(radical);
     const question = session.spunQuestions[session.questions.length];
     question.char = formed.id;
     question.pinyin = formed.pinyin;
@@ -737,7 +759,9 @@ export class WorkshopGame {
       levelName: levelName(session.difficulty),
       index: session.index,
       answered: session.questions.filter((q) => q.resolved).length,
+      totalQuestions: session.totalQuestions,
       correct: session.firstCorrect + session.retryCorrect,
+      usedRadicals: session.usedRadicals ? [...session.usedRadicals] : [],
       score: this.state.totalScore,
       finished: session.finished,
       current: this.currentQuestionView(),
@@ -838,11 +862,13 @@ export class WorkshopGame {
     this.state.totalScore += POINTS.first;
     session.points += POINTS.first;
     this.state.currentStreak += 1;
-    if (this.state.currentStreak >= 3) {
+    // Bonus every third first-try correct in a row. The streak itself
+    // keeps counting (it is shown as 连续答对） — resetting it to 0 at
+    // the bonus made a correct run look broken.
+    if (this.state.currentStreak % 3 === 0) {
       this.state.totalScore += POINTS.streak3;
       session.points += POINTS.streak3;
       session.streakBonus += POINTS.streak3;
-      this.state.currentStreak = 0;
       session.streakAwarded = true;
     } else {
       session.streakAwarded = false;
@@ -867,7 +893,7 @@ export class WorkshopGame {
       streakAwarded: session.streakAwarded === true,
       score: this.state.totalScore,
       answered: session.index,
-      total: session.questions.length,
+      total: session.totalQuestions,
       nextQuestion: this.currentQuestionView(),
       finished: false,
       // V1: the card just collected, for the popup; null when skipped.
@@ -910,7 +936,7 @@ export class WorkshopGame {
       skipped: true,
       score: this.state.totalScore,
       answered: session.index,
-      total: session.questions.length,
+      total: session.totalQuestions,
       nextQuestion: this.currentQuestionView(),
       finished: false,
       card: null,
@@ -1048,7 +1074,7 @@ export class WorkshopGame {
       difficultyLabel: difficultyLabel(session.difficulty),
       levelName: levelName(session.difficulty),
       correctCount,
-      total: session.questions.length,
+      total: session.totalQuestions,
       stars,
       passed,
       scoreBreakdown: {

@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222d";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222d";
-import { familyIds } from "./family-components.js?v=20261222d";
-import { WorkshopGame } from "./workshop.js?v=20261222d";
-import TEXT from "./workshop-text.js?v=20261222d";
-import { sound } from "./sound.js?v=20261222d";
-import { initQa } from "./qa.js?v=20261222d";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222e";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222e";
+import { familyIds } from "./family-components.js?v=20261222e";
+import { WorkshopGame } from "./workshop.js?v=20261222e";
+import TEXT from "./workshop-text.js?v=20261222e";
+import { sound } from "./sound.js?v=20261222e";
+import { initQa } from "./qa.js?v=20261222e";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222d";
+} from "./workshop-data.js?v=20261222e";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -1856,14 +1856,22 @@ function renderWorkshopP7(view) {
   disc.style.transform = `rotate(${workshopWheelRotation}deg)`;
   wheel.append(disc);
   wheel.append(element("div", "", "workshop-wheel-pointer"));
+  // Radicals already spun this level are spent (greyed, unclickable) so
+  // the same character cannot come up twice. When every radical has
+  // been used （尧： 4 radicals, 5 questions) all but the last refill.
+  const usedRadicals = level.usedRadicals || [];
+  const spent =
+    usedRadicals.length >= session.ring.length
+      ? usedRadicals.slice(-1)
+      : usedRadicals;
   session.ring.forEach((radical, i) => {
     const angle = ((i + 0.5) * 360) / n;
     const turned = angle + workshopWheelRotation;
     const label = wsButton(
       radical,
       () => spinWorkshopWheel(radical),
-      "workshop-wheel-label",
-      question !== null,
+      `workshop-wheel-label${spent.includes(radical) ? " spent" : ""}`,
+      question !== null || spent.includes(radical),
     );
     label.style.transform = `translate(-50%, -50%) rotate(${turned}deg) translateY(-5.75rem) rotate(${-turned}deg)`;
     wheel.append(label);
@@ -1874,8 +1882,11 @@ function renderWorkshopP7(view) {
     wsButton(
       "旋转",
       () => {
-        const pick =
-          session.ring[Math.floor(Math.random() * session.ring.length)];
+        const available = session.ring.filter(
+          (radical) => !spent.includes(radical),
+        );
+        const pool = available.length ? available : session.ring;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
         spinWorkshopWheel(pick);
       },
       "workshop-btn-primary workshop-wheel-spin",
@@ -1889,7 +1900,10 @@ function renderWorkshopP7(view) {
       renderWorkshopWheelRecap(view, workshopLastFormed);
     }
     view.append(
-      element("p", `第 ${level.answered + 1} / 5 题：先转动转盘，拼出一个字。`),
+      element(
+        "p",
+        `第 ${level.answered + 1} / 5 题（已答对 ${level.correct} / 5）：先转动转盘，拼出一个字。`,
+      ),
     );
   }
   view.append(wsButton(TEXT.P5.BTN_BACK_FAMILY, () => showWorkshop("P6")));
@@ -1906,6 +1920,7 @@ function renderWorkshopWheelCard(view, question, level) {
     ),
   );
   top.append(element("span", `${TEXT.P7.TOP_SCORE}${question.score}  `));
+  top.append(element("span", `已答对 ${level.correct} / 5  `));
   top.append(element("span", `${TEXT.P7.TOP_STREAK}${question.streak}`));
   view.append(top);
   if (question.timeLimitSeconds !== undefined) {

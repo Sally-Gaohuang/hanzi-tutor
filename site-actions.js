@@ -11,9 +11,9 @@
 // ?v= cache-busting query in index.html), or the browser executes script.js
 // twice: every click handler registers twice, so toggles open-then-close in
 // one click and progression handlers fight each other. Bump both together.
-import { App } from "./script.js?v=20261222d";
-import { characterIds } from "./bank.js?v=20261222d";
-import { loadQaBank, searchQa } from "./qa-data.js?v=20261222d";
+import { App } from "./script.js?v=20261222e";
+import { characterIds } from "./bank.js?v=20261222e";
+import { loadQaBank, searchQa } from "./qa-data.js?v=20261222e";
 
 export const CHARACTER_IDS = characterIds();
 

@@ -6,7 +6,7 @@
 // (--ns-primary, --ns-bg, --ns-font, etc.) set on the host page; this module
 // imposes layout, not brand.
 
-import { ChatMessageType } from "./kernel.js?v=20261222d";
+import { ChatMessageType } from "./kernel.js?v=20261222e";
 import {
   canUseByokCookie,
   deleteByokProfile,
@@ -19,17 +19,17 @@ import {
   saveTabByokSetup,
   selectByokProfile,
   upsertByokProfile,
-} from "./byok.js?v=20261222d";
-import { effectiveModel, isPlaceholderModel, normalizeModelName } from "./model.js?v=20261222d";
-import { normalizePresentation } from "./cruse.js?v=20261222d";
-import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js?v=20261222d";
-import { createTurnStatusController } from "./turn-status.js?v=20261222d";
-import { reviewActions, setActionWindowPrompt } from "./action-transport.js?v=20261222d";
-import { OpenRouterConnect } from "./openrouter-connect.js?v=20261222d";
-import { OtariConnect } from "./otari-connect.js?v=20261222d";
-import { InUseLine } from "./in-use-line.js?v=20261222d";
-import { EnterKey } from "./enter-key.js?v=20261222d";
-import { isPublisherFundedRouter } from "./engine.js?v=20261222d";
+} from "./byok.js?v=20261222e";
+import { effectiveModel, isPlaceholderModel, normalizeModelName } from "./model.js?v=20261222e";
+import { normalizePresentation } from "./cruse.js?v=20261222e";
+import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js?v=20261222e";
+import { createTurnStatusController } from "./turn-status.js?v=20261222e";
+import { reviewActions, setActionWindowPrompt } from "./action-transport.js?v=20261222e";
+import { OpenRouterConnect } from "./openrouter-connect.js?v=20261222e";
+import { OtariConnect } from "./otari-connect.js?v=20261222e";
+import { InUseLine } from "./in-use-line.js?v=20261222e";
+import { EnterKey } from "./enter-key.js?v=20261222e";
+import { isPublisherFundedRouter } from "./engine.js?v=20261222e";
 
 export const AI_MODEL_SETTINGS_LABEL = "AI model settings";
 export const API_KEY_HELP_URL = "https://ai.google.dev/gemini-api/docs/api-key";

@@ -61,8 +61,12 @@ function passLevel(game, stage, familyId, difficulty) {
   while (!game.session.finished) {
     if (stage === 2) {
       const valid = game.session.ring.find((radical) =>
-        familyLearnChars(familyId).some((member) => member.radical === radical),
-      );
+        familyLearnChars(familyId).some((member) => member.radical === radical) &&
+          !(game.session.usedRadicals || []).includes(radical),
+      ) ||
+        game.session.ring.find(
+          (radical) => radical !== (game.session.usedRadicals || []).at(-1),
+        );
       const spin = game.spin(valid);
       assert.equal(spin.ok, true, JSON.stringify(spin));
     }
@@ -108,7 +112,7 @@ describe("stars and scoring", () => {
     assert.equal(currentQuestion(game).char !== undefined, true);
   });
 
-  it("three first-correct answers in a row award +30 and restart the streak", () => {
+  it("three first-correct answers in a row award +30 and the streak keeps counting", () => {
     const game = newGame();
     game.startLevel(1, "包", "easy");
     game.answer(correctOption(game));
@@ -116,7 +120,10 @@ describe("stars and scoring", () => {
     assert.equal(game.state.currentStreak, 2);
     game.answer(correctOption(game));
     assert.equal(game.state.totalScore, 3 * POINTS.first + POINTS.streak3);
-    assert.equal(game.state.currentStreak, 0);
+    // Not reset to 0: 连续答对 must still show the run.
+    assert.equal(game.state.currentStreak, 3);
+    game.answer(correctOption(game));
+    assert.equal(game.state.currentStreak, 4);
   });
 
   it("a wrong answer resets the streak, so no +30 is awarded", () => {
@@ -197,6 +204,12 @@ describe("unlock progression", () => {
     passStage1Easy(game);
     assert.equal(game.state.stage2Unlocked, true);
     assert.equal(game.startLevel(2, "包", "easy").ok, true);
+    // Stage-2 families are not locked again in sequence: 青 opens
+    // straight away, without passing 包 on the wheel first.
+    for (const familyId of ["包", "青", "尧", "巴", "马"]) {
+      assert.equal(game.familyUnlocked(2, familyId), true, familyId);
+    }
+    assert.equal(game.startLevel(2, "青", "easy").ok, true);
   });
 
   it("Stage 3 opens only when all five Stage-2 normal levels pass", () => {
@@ -345,15 +358,28 @@ describe("Stage 1 questions", () => {
 });
 
 describe("Stage 2 wheel", () => {
-  it("the ring holds the family's radicals plus invalid ones", () => {
+  it("the ring holds only the family's own radicals", () => {
     const game = newGame();
     passStage1Easy(game);
     game.startLevel(2, "包", "easy");
     const ring = game.session.ring;
-    for (const radical of ["氵", "扌", "足", "火", "衤"]) {
-      assert.equal(ring.includes(radical), true, radical);
+    assert.deepEqual(
+      [...ring].sort(),
+      ["氵", "扌", "足", "火", "衤"].sort(),
+    );
+    // No other family's radical — and never the long 骂 label.
+    assert.equal(ring.includes("口（两个口）"), false);
+    assert.equal(ring.includes("爪"), false);
+    for (const familyId of ["青", "尧", "巴", "马"]) {
+      game.startLevel(2, familyId, "easy");
+      const expected = [
+        ...new Set(
+          familyLearnChars(familyId).map((member) => member.radical),
+        ),
+      ];
+      assert.deepEqual([...game.session.ring].sort(), expected.sort());
+      assert.equal(game.session.ring.includes("口（两个口）"), false);
     }
-    assert.equal(ring.length, 7);
   });
 
   it("spinning to a valid radical forms the character and opens its question", () => {
@@ -367,18 +393,12 @@ describe("Stage 2 wheel", () => {
     assert.equal(game.session.questions.length, 1);
   });
 
-  it("spinning to an invalid radical fails with the toast and consumes nothing", () => {
+  it("spinning to a radical not on the wheel fails and consumes nothing", () => {
     const game = newGame();
     passStage1Easy(game);
     game.startLevel(2, "包", "easy");
-    const invalid = game.session.ring.find(
-      (radical) =>
-        !familyLearnChars("包").some((member) => member.radical === radical),
-    );
-    assert.ok(invalid);
-    const spin = game.spin(invalid);
+    const spin = game.spin("口（两个口）");
     assert.equal(spin.ok, false);
-    assert.equal(spin.reason, TEXT.P7.TOAST_SPIN_FAIL);
     assert.equal(game.session.questions.length, 0);
     assert.equal(game.session.index, 0);
   });
@@ -394,13 +414,38 @@ describe("Stage 2 wheel", () => {
     game.startLevel(2, "马", "easy");
     while (!game.session.finished) {
       const valid = game.session.ring.find((radical) =>
-        familyLearnChars("马").some((member) => member.radical === radical),
-      );
+        familyLearnChars("马").some((member) => member.radical === radical) &&
+          !(game.session.usedRadicals || []).includes(radical),
+      ) ||
+        game.session.ring.find(
+          (radical) => radical !== (game.session.usedRadicals || []).at(-1),
+        );
       const spin = game.spin(valid);
       formed.push(spin.char);
       game.answer(correctOption(game));
     }
     assert.equal(formed.includes("骂"), false);
+  });
+
+  it("the same radical cannot be spun twice in one level, and counts run to 5", () => {
+    const game = newGame();
+    passStage1Easy(game);
+    game.startLevel(2, "包", "easy");
+    const first = game.spin("扌");
+    assert.equal(first.ok, true);
+    assert.equal(first.char, "抱");
+    assert.equal(first.question.total, 5);
+    const answered = game.answer(correctOption(game));
+    assert.equal(answered.answered, 1);
+    assert.equal(answered.total, 5);
+    assert.equal(game.publicLevel().answered, 1);
+    assert.equal(game.publicLevel().correct, 1);
+    assert.equal(game.publicLevel().totalQuestions, 5);
+    // 抱 again is refused; a fresh radical works.
+    const again = game.spin("扌");
+    assert.equal(again.ok, false);
+    assert.match(again.reason, /已经转过了/);
+    assert.equal(game.spin("氵").ok, true);
   });
 
   it("a wheel level passes the same way and unlocks the next difficulty", () => {

@@ -1170,6 +1170,10 @@ body > dialog button {
   width: 48px;
   height: 48px;
   padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 48px;
+  text-align: center;
   background: transparent;
   border: none;
   color: #1f2328;
@@ -1182,6 +1186,10 @@ body > dialog button {
 .workshop-wheel-label:disabled {
   opacity: 0.85;
   cursor: default;
+}
+.workshop-wheel-label.spent {
+  opacity: 0.3;
+  text-decoration: line-through;
 }
 .workshop-wheel-spin {
   display: block;

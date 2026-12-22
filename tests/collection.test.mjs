@@ -58,8 +58,12 @@ function passLevel(game, stage, familyId, difficulty) {
   while (!game.session.finished) {
     if (stage === 2) {
       const valid = game.session.ring.find((radical) =>
-        familyLearnChars(familyId).some((member) => member.radical === radical),
-      );
+        familyLearnChars(familyId).some((member) => member.radical === radical) &&
+          !(game.session.usedRadicals || []).includes(radical),
+      ) ||
+        game.session.ring.find(
+          (radical) => radical !== (game.session.usedRadicals || []).at(-1),
+        );
       const spin = game.spin(valid);
       assert.equal(spin.ok, true, JSON.stringify(spin));
     }
