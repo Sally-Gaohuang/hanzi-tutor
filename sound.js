@@ -19,7 +19,7 @@ export const SOUND_EVENTS = ["correct", "streak", "wrong", "fanfare"];
 // Sally chose voice sample 2 ("cheerful") for encouragement moments:
 // quiz correct answers, streaks, perfect finishes and big unlocks.
 export const ENCOURAGEMENT_SRC = new URL(
-  "./assets/encouragement-cheerful.mp3?v=20261222j",
+  "./assets/encouragement-cheerful.mp3?v=20261222k",
   import.meta.url,
 ).href;
 // Doubao samples Sally asked for on 2026-12-22: 字间雅韵 (calm menu loop),
@@ -27,9 +27,9 @@ export const ENCOURAGEMENT_SRC = new URL(
 // generated samples do not by themselves prove commercial-use rights; confirm
 // Doubao's current output terms before commercial release.
 export const MUSIC_SOURCES = {
-  menu: new URL("./assets/bgm-menu-doubao.mp3?v=20261222j", import.meta.url).href,
-  gameplay: new URL("./assets/bgm-gameplay-doubao.mp3?v=20261222j", import.meta.url).href,
-  victory: new URL("./assets/victory-doubao.mp3?v=20261222j", import.meta.url).href,
+  menu: new URL("./assets/bgm-menu-doubao.mp3?v=20261222k", import.meta.url).href,
+  gameplay: new URL("./assets/bgm-gameplay-doubao.mp3?v=20261222k", import.meta.url).href,
+  victory: new URL("./assets/victory-doubao.mp3?v=20261222k", import.meta.url).href,
 };
 export const MUSIC_MODES = ["menu", "gameplay"];
 
@@ -120,6 +120,21 @@ export function createSoundPlayer(deps = {}) {
     }
   }
 
+  // audio.play() is async: if the user mutes while it is still pending,
+  // pause() can be overtaken when playback actually starts. Re-check on
+  // resolution and silence immediately if muted in the meantime.
+  function guardPlay(audio, played) {
+    if (played && typeof played.then === "function") {
+      played.then(() => {
+        if (!enabled) {
+          try { audio.muted = true; } catch {}
+          try { audio.pause(); } catch {}
+        }
+      }).catch(() => {});
+    }
+    return played;
+  }
+
   function setEnabled(value) {
     enabled = Boolean(value);
     try {
@@ -131,16 +146,21 @@ export function createSoundPlayer(deps = {}) {
     }
     if (!enabled) {
       stopSpeaking();
-      try {
-        if (encouragementAudio) encouragementAudio.pause();
-        if (victoryAudio) victoryAudio.pause();
-        for (const audio of Object.values(musicAudio)) {
-          if (audio) audio.pause();
-        }
-      } catch {}
-    } else if (musicStarted) {
-      playMusic(desiredMusicMode);
+      // Mute is absolute: flag every element muted AND pause it, each in
+      // its own try so one bad element cannot stop the others silencing.
+      for (const audio of [encouragementAudio, victoryAudio, ...Object.values(musicAudio)]) {
+        if (!audio) continue;
+        try { audio.muted = true; } catch {}
+        try { audio.pause(); } catch {}
+      }
+      try { if (context && context.suspend) context.suspend(); } catch {}
+    } else {
+      for (const audio of [encouragementAudio, victoryAudio, ...Object.values(musicAudio)]) {
+        if (audio) { try { audio.muted = false; } catch {} }
+      }
+      if (musicStarted) playMusic(desiredMusicMode);
     }
+
     return enabled;
   }
 
@@ -308,8 +328,8 @@ export function createSoundPlayer(deps = {}) {
       for (const [otherMode, other] of Object.entries(musicAudio)) {
         if (other && otherMode !== mode) other.pause();
       }
-      const played = audio.play();
-      if (played && typeof played.catch === "function") played.catch(() => {});
+      audio.muted = !enabled;
+      guardPlay(audio, audio.play());
       musicStarted = true;
       return true;
     } catch {
@@ -346,7 +366,8 @@ export function createSoundPlayer(deps = {}) {
       victoryAudio.onended = () => {
         if (current && restoreVolume !== null) current.volume = restoreVolume;
       };
-      const played = victoryAudio.play();
+      victoryAudio.muted = !enabled;
+      const played = guardPlay(victoryAudio, victoryAudio.play());
       if (played && typeof played.catch === "function") {
         played.catch(() => {
           if (current && restoreVolume !== null) current.volume = restoreVolume;
@@ -371,10 +392,8 @@ export function createSoundPlayer(deps = {}) {
       if (!encouragementAudio) return false;
       encouragementAudio.pause();
       encouragementAudio.currentTime = 0;
-      const played = encouragementAudio.play();
-      if (played && typeof played.catch === "function") {
-        played.catch(() => {});
-      }
+      encouragementAudio.muted = !enabled;
+      guardPlay(encouragementAudio, encouragementAudio.play());
       return true;
     } catch {
       return false;

@@ -25,7 +25,7 @@ globalThis.document = StubDocument.fromHtml(
   "http://localhost:8080/",
 );
 globalThis.Option = StubOption;
-const { App } = await import("../script.js?v=20261222j");
+const { App } = await import("../script.js?v=20261222k");
 
 after(() => {
   App.page.stopRaceTimer();

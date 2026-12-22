@@ -11,9 +11,9 @@
 // the mixed race's components, and the safety check covers the union of the
 // race characters and the family members: in a family every member shares the
 // phonetic, so a distractor from another member would complete that member.
-import { RACE_COMPONENTS, componentsFor, raceIds, allRaceComponents } from "./race-components.js?v=20261222j";
-import { familyById, familyMember } from "./family-components.js?v=20261222j";
-import { characterById } from "./bank.js?v=20261222j";
+import { RACE_COMPONENTS, componentsFor, raceIds, allRaceComponents } from "./race-components.js?v=20261222k";
+import { familyById, familyMember } from "./family-components.js?v=20261222k";
+import { characterById } from "./bank.js?v=20261222k";
 
 export const RACE_ROUNDS = 5;
 export const ROUND_SECONDS = 30;

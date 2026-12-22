@@ -295,7 +295,7 @@ globalThis.AudioContext = FakeAudioContext;
 const pageSynth = fakeSpeech([{ lang: "zh-CN", name: "Mandarin" }]);
 globalThis.speechSynthesis = pageSynth;
 globalThis.SpeechSynthesisUtterance = FakeUtterance;
-const { App, raceShareImageData } = await import("../script.js?v=20261222j");
+const { App, raceShareImageData } = await import("../script.js?v=20261222k");
 
 after(() => {
   App.page.stopRaceTimer();
@@ -492,4 +492,29 @@ test("sound: Doubao BGM loops switch, victory ducks, mute stops all", async () =
   player.setEnabled(true);
   assert.equal(made[0].plays, 2, "unmute resumes latest desired menu BGM");
   assert.ok(made.every((audio, i) => audio.pauses >= pauses[i]));
+});
+
+test("sound: mute during pending play() still silences BGM (async race)", async () => {
+  const made = [];
+  let resolvePlay;
+  const player = createSoundPlayer({
+    storage: memoryStorage(),
+    createAudio: (src) => {
+      const audio = { src, volume: 1, loop: false, muted: false, plays: 0, pauses: 0,
+        play() { this.plays += 1; return new Promise((r) => { resolvePlay = r; }); },
+        pause() { this.pauses += 1; } };
+      made.push(audio);
+      return audio;
+    },
+  });
+  player.playMusic("menu");
+  player.setEnabled(false); // mute before play() resolves
+  assert.equal(made[0].muted, true, "element flagged muted");
+  const pausesAtMute = made[0].pauses;
+  resolvePlay();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(made[0].pauses > pausesAtMute, "paused again when playback actually started");
+  assert.equal(player.playMusic("gameplay"), false, "no BGM restart while muted");
+  player.setEnabled(true);
+  assert.equal(made[0].muted, false, "unmute clears muted flag");
 });

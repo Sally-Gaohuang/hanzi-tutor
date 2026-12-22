@@ -1,5 +1,5 @@
 // Mounts the assistant inside the existing page. Load it with:
-//   <script type="module" src="site.js?v=20261222j"></script>
+//   <script type="module" src="site.js?v=20261222k"></script>
 // The page needs the mount markup from assistant-section.html.
 // This site has no irreversible action, so DIALOGS is empty and review() sends every
 // action to the runtime's own dialog, including partner calls.
@@ -33,10 +33,10 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
-      const { boot } = await import("./runtime/index.js?v=20261222j");
+      const { boot } = await import("./runtime/index.js?v=20261222k");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
-        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261222j", siteBase).href,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js?v=20261222k", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;

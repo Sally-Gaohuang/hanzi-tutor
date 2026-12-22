@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222j";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222j";
-import { familyIds } from "./family-components.js?v=20261222j";
-import { WorkshopGame } from "./workshop.js?v=20261222j";
-import TEXT from "./workshop-text.js?v=20261222j";
-import { sound } from "./sound.js?v=20261222j";
-import { initQa } from "./qa.js?v=20261222j";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222k";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222k";
+import { familyIds } from "./family-components.js?v=20261222k";
+import { WorkshopGame } from "./workshop.js?v=20261222k";
+import TEXT from "./workshop-text.js?v=20261222k";
+import { sound } from "./sound.js?v=20261222k";
+import { initQa } from "./qa.js?v=20261222k";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222j";
+} from "./workshop-data.js?v=20261222k";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -3029,9 +3029,12 @@ for (const id of SOUND_TOGGLE_IDS) {
 syncSoundToggles();
 // Browsers block autoplay: start the calm menu loop on the first tap/key.
 for (const eventName of ["pointerdown", "keydown"]) {
-  document.addEventListener(eventName, () => sound.playMusic(sound.musicMode()), {
-    once: true,
-  });
+  document.addEventListener(eventName, (event) => {
+    // Clicking the sound toggle itself must never start the music first:
+    // pointerdown fires before the toggle's click handler mutes.
+    if (event.target && SOUND_TOGGLE_IDS.includes(event.target.id)) return;
+    if (sound.isEnabled()) sound.playMusic(sound.musicMode());
+  }, { once: true });
 }
 const raceShareImageButton = document.getElementById("race-share-image");
 if (raceShareImageButton) {
