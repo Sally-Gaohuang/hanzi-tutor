@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222e";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222e";
-import { familyIds } from "./family-components.js?v=20261222e";
-import { WorkshopGame } from "./workshop.js?v=20261222e";
-import TEXT from "./workshop-text.js?v=20261222e";
-import { sound } from "./sound.js?v=20261222e";
-import { initQa } from "./qa.js?v=20261222e";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222f";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222f";
+import { familyIds } from "./family-components.js?v=20261222f";
+import { WorkshopGame } from "./workshop.js?v=20261222f";
+import TEXT from "./workshop-text.js?v=20261222f";
+import { sound } from "./sound.js?v=20261222f";
+import { initQa } from "./qa.js?v=20261222f";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222e";
+} from "./workshop-data.js?v=20261222f";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -1799,7 +1799,11 @@ function renderWorkshopP5(view) {
   }
   view.append(
     wsButton(TEXT.P5.BTN_BACK_FAMILY, () =>
-      showWorkshop("P3", { family: result.family }),
+      // Wheel results return to the Stage-2 family page (P6), not the
+      // Stage-1 archive page (P3).
+      result.stage === 2
+        ? showWorkshop("P6")
+        : showWorkshop("P3", { family: result.family }),
     ),
   );
 }
@@ -1808,10 +1812,12 @@ function renderWorkshopP6(view) {
   view.append(element("h3", TEXT.P6.PAGE_TITLE));
   view.append(element("p", TEXT.P6.SUBTITLE));
   view.append(element("p", TEXT.P6.DESC));
-  const done = FAMILY_ORDER.filter((familyId) => {
-    const slot = workshopGame.state.stage2[familyId];
-    return slot.easy.completed && slot.normal.completed && slot.hard.completed;
-  }).length;
+  // A family counts as completed once its easy wheel level is passed —
+  // the same point the next family opens. Requiring all three
+  // difficulties left this at 0/5 after passing 包 easy.
+  const done = FAMILY_ORDER.filter(
+    (familyId) => workshopGame.state.stage2[familyId].easy.completed,
+  ).length;
   view.append(element("p", TEXT.P6.COMPLETE_COUNT.replace("X", String(done))));
   renderFamilyCards(view, 2, (familyId) => {
     workshopPage.selectedFamily = familyId;

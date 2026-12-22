@@ -432,6 +432,20 @@ export function familyLearnChars(familyId) {
 }
 
 /**
+ * Characters that can actually be formed on a family's Stage-2 wheel:
+ * the centre is the family phonetic, so only learn characters whose
+ * phonetic IS that family belong. 刨 is taught in the 马 family in
+ * Stage 1 (and built as 包 + 刂 in Stage 3), but its phonetic is 包 —
+ * putting 刂 on the 马 wheel would teach 马 + 刂 = 刨, which is wrong.
+ * 马 wheel is therefore 吗妈码蚂玛 (5 radicals, 5 questions).
+ */
+export function familyWheelChars(familyId) {
+  return familyLearnChars(familyId).filter(
+    (member) => member.phonetic === familyId,
+  );
+}
+
+/**
  * All 27 unique workshop characters: every family row, deduplicated by
  * character (刨 appears in both 包 and 马; the 马 row is kept).
  */

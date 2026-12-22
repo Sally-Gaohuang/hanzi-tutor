@@ -11,8 +11,9 @@
 // Stage 3 造字工坊 — 60 seconds, 10 questions: drag radical(s) + phonetic
 // to build the shown character, then answer what the radical means.
 // 骂 needs 口 dragged twice (two 口 tiles, like 朋 needs two 月 in the
-// race game). 刨 belongs to the 马 family level although its phonetic is
-// 包 — the code never requires "phonetic must equal the current family".
+// race game). 刨 is taught in the 马 family in Stage 1 although its
+// phonetic is 包, so it never appears on the 马 wheel (centre 马 + 刂
+// cannot form 刨); Stage 3 builds it correctly as 包 + 刂.
 //
 // Scoring (global, across all stages): first correct +10, retry correct +5,
 // level clear +50, 3 stars +20, three first-correct answers in a row +30
@@ -31,18 +32,19 @@
 // 马 adds 刂). 木, 钅 and 贝 belong to no character, so they unlock with the
 // Stage-1 completion bonus, when all five easy levels are passed — otherwise
 // the gallery could never complete.
-import TEXT from "./workshop-text.js?v=20261222e";
+import TEXT from "./workshop-text.js?v=20261222f";
 import {
   FAMILIES,
   FAMILY_ORDER,
   RADICALS,
   familyById,
   familyLearnChars,
+  familyWheelChars,
   allWorkshopChars,
   workshopCharById,
   allRadicalMeanings,
   collectibleRadicalsForFamily,
-} from "./workshop-data.js?v=20261222e";
+} from "./workshop-data.js?v=20261222f";
 
 export const DIFFICULTIES = ["easy", "normal", "hard"];
 export const DIFFICULTY_CONFIG = {
@@ -482,8 +484,8 @@ export class WorkshopGame {
     };
   }
 
-  buildLevelQuestions(familyId, difficulty) {
-    const pool = familyLearnChars(familyId);
+  buildLevelQuestions(familyId, difficulty, wheel = false) {
+    const pool = wheel ? familyWheelChars(familyId) : familyLearnChars(familyId);
     const shuffled = shuffle([...pool], this.rng);
     const picked = [];
     // 尧 has only 4 learn characters for a 5-question level: the shuffled
@@ -630,7 +632,7 @@ export class WorkshopGame {
       };
     }
     const kind = stage === 1 ? "level" : "wheel";
-    const questions = this.buildLevelQuestions(familyId, difficulty);
+    const questions = this.buildLevelQuestions(familyId, difficulty, kind === "wheel");
     this.session = {
       kind,
       stage,
@@ -670,7 +672,7 @@ export class WorkshopGame {
     // label, which belongs to 骂 in Stage 3 only) overflowed the disc
     // and taught the wrong pairing, so they are no longer added.
     const valid = [
-      ...new Set(familyLearnChars(familyId).map((member) => member.radical)),
+      ...new Set(familyWheelChars(familyId).map((member) => member.radical)),
     ];
     return shuffle([...valid], this.rng);
   }
@@ -698,7 +700,7 @@ export class WorkshopGame {
         field: "radical",
       };
     }
-    const formed = familyLearnChars(session.familyId).find(
+    const formed = familyWheelChars(session.familyId).find(
       (member) => member.radical === radical,
     );
     if (!formed) {

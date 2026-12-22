@@ -4,6 +4,7 @@ import { WorkshopGame, starsFor, POINTS } from "../workshop.js";
 import TEXT from "../workshop-text.js";
 import {
   familyLearnChars,
+  familyWheelChars,
   workshopCharById,
   allWorkshopChars,
 } from "../workshop-data.js";
@@ -374,7 +375,7 @@ describe("Stage 2 wheel", () => {
       game.startLevel(2, familyId, "easy");
       const expected = [
         ...new Set(
-          familyLearnChars(familyId).map((member) => member.radical),
+          familyWheelChars(familyId).map((member) => member.radical),
         ),
       ];
       assert.deepEqual([...game.session.ring].sort(), expected.sort());
@@ -425,6 +426,33 @@ describe("Stage 2 wheel", () => {
       game.answer(correctOption(game));
     }
     assert.equal(formed.includes("骂"), false);
+  });
+
+  it("刨 never appears on the 马 wheel (its phonetic is 包, not 马)", () => {
+    const game = newGame();
+    passStage1Easy(game);
+    // Stage 1 still teaches 刨 in the 马 family.
+    assert.equal(familyLearnChars("马").some((m) => m.id === "刨"), true);
+    assert.deepEqual(
+      familyWheelChars("马").map((m) => m.id).sort(),
+      ["吗", "妈", "码", "蚂", "玛"].sort(),
+    );
+    game.startLevel(2, "马", "easy");
+    assert.deepEqual(
+      [...game.session.ring].sort(),
+      ["口", "女", "石", "虫", "王"].sort(),
+    );
+    assert.equal(game.session.ring.includes("刂"), false);
+    assert.equal(game.spin("刂").ok, false);
+    const formed = [];
+    while (!game.session.finished) {
+      const valid = game.session.ring.find(
+        (radical) => !(game.session.usedRadicals || []).includes(radical),
+      );
+      formed.push(game.spin(valid).char);
+      game.answer(correctOption(game));
+    }
+    assert.deepEqual(formed.sort(), ["吗", "妈", "码", "蚂", "玛"].sort());
   });
 
   it("the same radical cannot be spun twice in one level, and counts run to 5", () => {

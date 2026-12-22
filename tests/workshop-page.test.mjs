@@ -31,7 +31,7 @@ globalThis.document = StubDocument.fromHtml(
 );
 globalThis.Option = StubOption;
 const { registerActions } = await import("../site-actions.js");
-const { App } = await import("../script.js?v=20261222e"); // same URL site-actions.js imports
+const { App } = await import("../script.js?v=20261222f"); // same URL site-actions.js imports
 
 after(() => {
   App.page.stopRaceTimer();
@@ -412,6 +412,10 @@ test("agent flow: the wheel refuses an off-wheel spin, then plays a level", asyn
   }
   assert.equal(result.stars, 3);
   assert.equal(wsState().stage2["包"].easy.completed, true);
+  // Back from a wheel result lands on the Stage-2 page, and passing
+  // 包 easy already counts as one completed family (not 0/5).
+  clickViewButton(TEXT.P5.BTN_BACK_FAMILY);
+  assert.match(viewText(), /已完成家族数量 1 \/5/);
 });
 
 test("page buttons: the wheel spins by tapping a segment, then select and confirm", () => {
