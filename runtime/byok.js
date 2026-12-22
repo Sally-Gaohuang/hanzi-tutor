@@ -6,7 +6,7 @@
 // cookies are sent to the serving host on every request. The setup applied in a
 // tab is also kept in that tab's sessionStorage, so other tabs cannot change it.
 
-import { normalizeModelName } from "./model.js?v=20261222h";
+import { normalizeModelName } from "./model.js?v=20261222i";
 
 const STORE_KEY = "nsweb-byok-profiles-v1";
 const COOKIE_NAME = "nsweb_byok_profiles_v1";

@@ -4,13 +4,13 @@
 // site-actions.js, so both follow one set of rules. Operations refuse bad input by
 // returning {ok: false, reason, field} and change nothing; they throw only on
 // unexpected failures. No operation moves focus.
-import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222h";
-import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222h";
-import { familyIds } from "./family-components.js?v=20261222h";
-import { WorkshopGame } from "./workshop.js?v=20261222h";
-import TEXT from "./workshop-text.js?v=20261222h";
-import { sound } from "./sound.js?v=20261222h";
-import { initQa } from "./qa.js?v=20261222h";
+import { CHARACTER_BANK, characterById, characterIds } from "./bank.js?v=20261222i";
+import { RaceGame, RACE_ROUNDS, ROUND_SECONDS, RACE_SITE_URL } from "./race.js?v=20261222i";
+import { familyIds } from "./family-components.js?v=20261222i";
+import { WorkshopGame } from "./workshop.js?v=20261222i";
+import TEXT from "./workshop-text.js?v=20261222i";
+import { sound } from "./sound.js?v=20261222i";
+import { initQa } from "./qa.js?v=20261222i";
 import {
   FAMILY_ORDER,
   allWorkshopChars,
@@ -18,7 +18,7 @@ import {
   familyById,
   familyLearnChars,
   workshopCharById,
-} from "./workshop-data.js?v=20261222h";
+} from "./workshop-data.js?v=20261222i";
 
 // The Idiom Library peer site's home page. The visitor's link, returned by
 // getState() so the agent can give it. Local check value: replace with the
@@ -500,6 +500,7 @@ export function startQuiz() {
     feedback: null,
   };
   version++;
+  sound.playMusic("gameplay");
   renderQuiz();
   revealSection("quiz");
   return { ok: true, quiz: publicQuiz(), version };
@@ -562,12 +563,15 @@ export function submitAnswer(answer) {
   // 一声 "Uh oh"；录音播不了时用合成音兜底。静音由 sound 内部处理。
   const scoreNow = quiz.answers.filter((a) => a.correct).length;
   if (correct) {
-    if (!sound.encourage()) {
-      sound.play(quiz.finished && scoreNow === QUIZ_LENGTH ? "fanfare" : "correct");
+    if (quiz.finished && scoreNow === QUIZ_LENGTH) {
+      if (!sound.victory() && !sound.encourage()) sound.play("fanfare");
+    } else if (!sound.encourage()) {
+      sound.play("correct");
     }
   } else if (!sound.speak("Uh oh", { lang: "en-US", rate: 0.9, pitch: 1.1 })) {
     sound.play("wrong");
   }
+  if (quiz.finished) sound.playMusic("menu");
   version++;
   renderQuiz();
   const view = publicQuiz();
@@ -617,6 +621,7 @@ export function startRace() {
   const result = raceGame.start();
   raceBest = loadRaceBest(raceBestKey(result.race.family));
   version++;
+  sound.playMusic("gameplay");
   renderRace();
   revealSection("race");
   startRaceTimer();
@@ -633,6 +638,7 @@ export function startFamilyRace(familyId) {
   }
   raceBest = loadRaceBest(raceBestKey(result.race.family));
   version++;
+  sound.playMusic("gameplay");
   renderRace();
   revealSection("race");
   startRaceTimer();
@@ -645,14 +651,19 @@ function playEncouragement() {
   if (!sound.encourage()) sound.play("fanfare");
 }
 
+function playVictory() {
+  if (!sound.victory()) playEncouragement();
+}
+
 function playRaceSound(result) {
   if (result.finished && result.correctCount === result.total) {
-    playEncouragement();
+    playVictory();
   } else if (result.correct) {
     sound.play("correct");
   } else {
     sound.play("wrong");
   }
+  if (result.finished) sound.playMusic("menu");
 }
 
 export function submitRaceAssembly(components) {
@@ -788,10 +799,10 @@ function playFinishSound(result, before) {
     (before && !before.stage2 && result.stage2Unlocked === true) ||
     (before && !before.stage3 && result.stage3Unlocked === true);
   if (result.stars === 3 || newlyUnlocked) {
-    playEncouragement();
+    playVictory();
   } else if (result.stage === 3) {
     if (result.correctCount >= 8) {
-      playEncouragement();
+      playVictory();
     } else if (result.correctCount >= 5) {
       sound.play("correct");
     } else {
@@ -1049,6 +1060,7 @@ function workshopTopInfo() {
 function showWorkshop(pageId, opts = {}) {
   stopWorkshopTimer();
   closeWorkshopModal();
+  sound.playMusic(["P4", "P7", "P9"].includes(pageId) ? "gameplay" : "menu");
   workshopPage = { id: pageId, ...opts };
   workshopGame.setLastPage(pageId);
   version++;
@@ -3009,11 +3021,18 @@ for (const id of SOUND_TOGGLE_IDS) {
   if (button) {
     button.addEventListener("click", () => {
       sound.toggle();
+      if (sound.isEnabled()) sound.playMusic(sound.musicMode());
       syncSoundToggles();
     });
   }
 }
 syncSoundToggles();
+// Browsers block autoplay: start the calm menu loop on the first tap/key.
+for (const eventName of ["pointerdown", "keydown"]) {
+  document.addEventListener(eventName, () => sound.playMusic(sound.musicMode()), {
+    once: true,
+  });
+}
 const raceShareImageButton = document.getElementById("race-share-image");
 if (raceShareImageButton) {
   raceShareImageButton.addEventListener("click", () => showRaceShareImage());

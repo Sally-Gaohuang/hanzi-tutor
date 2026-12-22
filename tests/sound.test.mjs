@@ -295,7 +295,7 @@ globalThis.AudioContext = FakeAudioContext;
 const pageSynth = fakeSpeech([{ lang: "zh-CN", name: "Mandarin" }]);
 globalThis.speechSynthesis = pageSynth;
 globalThis.SpeechSynthesisUtterance = FakeUtterance;
-const { App, raceShareImageData } = await import("../script.js?v=20261222h");
+const { App, raceShareImageData } = await import("../script.js?v=20261222i");
 
 after(() => {
   App.page.stopRaceTimer();
@@ -452,4 +452,44 @@ test("sound: encourage plays cheerful sample2, restarts, respects mute", async (
   assert.equal(made[0].currentTime, 0, "restarted from beginning");
   player.setEnabled(false);
   assert.equal(player.encourage(), false, "muted encouragement is silent");
+});
+
+test("sound: Doubao BGM loops switch, victory ducks, mute stops all", async () => {
+  const { MUSIC_SOURCES } = await import("../sound.js");
+  assert.match(MUSIC_SOURCES.menu, /bgm-menu-doubao\.mp3/);
+  assert.match(MUSIC_SOURCES.gameplay, /bgm-gameplay-doubao\.mp3/);
+  assert.match(MUSIC_SOURCES.victory, /victory-doubao\.mp3/);
+  for (const name of ["bgm-menu-doubao.mp3", "bgm-gameplay-doubao.mp3", "victory-doubao.mp3"]) {
+    const asset = await readFile(new URL(`../assets/${name}`, import.meta.url));
+    assert.ok(asset.length > 100000, `${name} present`);
+  }
+  const made = [];
+  const player = createSoundPlayer({
+    storage: memoryStorage(),
+    createAudio: (src) => {
+      const audio = { src, currentTime: 4, volume: 1, loop: false, plays: 0, pauses: 0,
+        play() { this.plays += 1; return Promise.resolve(); },
+        pause() { this.pauses += 1; } };
+      made.push(audio);
+      return audio;
+    },
+  });
+  assert.equal(player.playMusic("menu"), true);
+  assert.equal(player.playMusic("gameplay"), true);
+  assert.equal(made.length, 2);
+  assert.ok(made.every((audio) => audio.loop), "both BGM tracks loop");
+  assert.ok(made[0].pauses >= 1, "menu pauses when gameplay starts");
+  assert.equal(player.musicMode(), "gameplay");
+  assert.equal(player.victory(), true);
+  assert.equal(made.length, 3);
+  assert.equal(made[1].volume, 0.08, "gameplay BGM ducks under victory");
+  made[2].onended();
+  assert.equal(made[1].volume, 0.3, "BGM volume restored after victory");
+  player.setEnabled(false);
+  assert.equal(player.playMusic("menu"), false);
+  assert.equal(player.victory(), false);
+  const pauses = made.map((audio) => audio.pauses);
+  player.setEnabled(true);
+  assert.equal(made[0].plays, 2, "unmute resumes latest desired menu BGM");
+  assert.ok(made.every((audio, i) => audio.pauses >= pauses[i]));
 });

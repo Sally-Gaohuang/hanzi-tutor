@@ -1,8 +1,8 @@
 // Sound for 《偏旁密码 · 形声字工坊》: gentle answer-feedback tones
 // synthesized with the Web Audio API, Sally's chosen cheerful recorded
-// encouragement voice for big moments, and tap-to-listen reading through the
-// browser's speechSynthesis. No background music — that stays out until
-// after the Devpost submission.
+// encouragement voice for big moments, Doubao-generated guofeng background
+// music (menu/gameplay loops plus a victory jingle), and tap-to-listen
+// reading through the browser's speechSynthesis.
 //
 // Everything here is defensive: no AudioContext, no speechSynthesis, no
 // Chinese voice, muted, private-mode storage — every path fails silently
@@ -19,9 +19,19 @@ export const SOUND_EVENTS = ["correct", "streak", "wrong", "fanfare"];
 // Sally chose voice sample 2 ("cheerful") for encouragement moments:
 // quiz correct answers, streaks, perfect finishes and big unlocks.
 export const ENCOURAGEMENT_SRC = new URL(
-  "./assets/encouragement-cheerful.mp3?v=20261222h",
+  "./assets/encouragement-cheerful.mp3?v=20261222i",
   import.meta.url,
 ).href;
+// Doubao samples Sally asked for on 2026-12-22: 字间雅韵 (calm menu loop),
+// 字间风吟 (gameplay loop) and 得胜小乐 (victory jingle). Licensing note:
+// generated samples do not by themselves prove commercial-use rights; confirm
+// Doubao's current output terms before commercial release.
+export const MUSIC_SOURCES = {
+  menu: new URL("./assets/bgm-menu-doubao.mp3?v=20261222i", import.meta.url).href,
+  gameplay: new URL("./assets/bgm-gameplay-doubao.mp3?v=20261222i", import.meta.url).href,
+  victory: new URL("./assets/victory-doubao.mp3?v=20261222i", import.meta.url).href,
+};
+export const MUSIC_MODES = ["menu", "gameplay"];
 
 // Note recipes: [frequency Hz, start offset s, decay s, peak gain].
 // Warm and quiet on purpose — a learning product for children, not an
@@ -76,6 +86,10 @@ export function createSoundPlayer(deps = {}) {
         : null);
   let context = null;
   let encouragementAudio = null;
+  let victoryAudio = null;
+  const musicAudio = { menu: null, gameplay: null };
+  let desiredMusicMode = "menu";
+  let musicStarted = false;
 
   let enabled = true;
   try {
@@ -119,7 +133,13 @@ export function createSoundPlayer(deps = {}) {
       stopSpeaking();
       try {
         if (encouragementAudio) encouragementAudio.pause();
+        if (victoryAudio) victoryAudio.pause();
+        for (const audio of Object.values(musicAudio)) {
+          if (audio) audio.pause();
+        }
       } catch {}
+    } else if (musicStarted) {
+      playMusic(desiredMusicMode);
     }
     return enabled;
   }
@@ -264,6 +284,80 @@ export function createSoundPlayer(deps = {}) {
     }
   }
 
+  function ensureMusicAudio(mode) {
+    if (!musicAudio[mode]) {
+      musicAudio[mode] = createAudio(MUSIC_SOURCES[mode]);
+      if (musicAudio[mode]) {
+        musicAudio[mode].loop = true;
+        musicAudio[mode].preload = "auto";
+        musicAudio[mode].volume = mode === "menu" ? 0.26 : 0.3;
+      }
+    }
+    return musicAudio[mode];
+  }
+
+  // Background music starts only after a user gesture (see script.js).
+  // Switching modes pauses the other loop; each loop keeps its place.
+  function playMusic(mode = desiredMusicMode) {
+    if (!MUSIC_MODES.includes(mode)) return false;
+    desiredMusicMode = mode;
+    if (!enabled) return false;
+    try {
+      const audio = ensureMusicAudio(mode);
+      if (!audio) return false;
+      for (const [otherMode, other] of Object.entries(musicAudio)) {
+        if (other && otherMode !== mode) other.pause();
+      }
+      const played = audio.play();
+      if (played && typeof played.catch === "function") played.catch(() => {});
+      musicStarted = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function stopMusic() {
+    musicStarted = false;
+    try {
+      for (const audio of Object.values(musicAudio)) {
+        if (audio) audio.pause();
+      }
+    } catch {}
+  }
+
+  // 得胜小乐 victory jingle: one-shot, BGM ducks underneath while it plays.
+  function victory() {
+    if (!enabled) return false;
+    try {
+      if (!victoryAudio) {
+        victoryAudio = createAudio(MUSIC_SOURCES.victory);
+        if (victoryAudio) {
+          victoryAudio.preload = "auto";
+          victoryAudio.volume = 0.72;
+        }
+      }
+      if (!victoryAudio) return false;
+      const current = musicAudio[desiredMusicMode];
+      const restoreVolume = current ? current.volume : null;
+      if (current && restoreVolume !== null) current.volume = Math.min(restoreVolume, 0.08);
+      victoryAudio.pause();
+      victoryAudio.currentTime = 0;
+      victoryAudio.onended = () => {
+        if (current && restoreVolume !== null) current.volume = restoreVolume;
+      };
+      const played = victoryAudio.play();
+      if (played && typeof played.catch === "function") {
+        played.catch(() => {
+          if (current && restoreVolume !== null) current.volume = restoreVolume;
+        });
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // Cheerful recorded encouragement (voice sample 2). Reused element,
   // restarted from the beginning so rapid wins never overlap. Returns
   // false when muted/unsupported so callers can fall back to tones.
@@ -292,6 +386,10 @@ export function createSoundPlayer(deps = {}) {
     setEnabled,
     toggle: () => setEnabled(!enabled),
     play,
+    playMusic,
+    stopMusic,
+    musicMode: () => desiredMusicMode,
+    victory,
     encourage,
     speak,
     stopSpeaking,

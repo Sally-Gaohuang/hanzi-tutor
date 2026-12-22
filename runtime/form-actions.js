@@ -1,6 +1,6 @@
 // Discover the native HTML contract of site-owner-selected pages. No page scripts
 // execute during discovery. JavaScript-only forms need a registered site module.
-import { validateData } from "./actions.js?v=20261222h";
+import { validateData } from "./actions.js?v=20261222i";
 
 const secret = /password|passwd|secret|token|csrf|authorization|cookie|credit.?card|card.?number|cvv|cvc|otp/i;
 const unsafe = new Set(["__proto__", "constructor", "prototype"]);
