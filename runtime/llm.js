@@ -1,8 +1,8 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
 
-import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261222k";
-import { ProviderError } from "./provider-error.js?v=20261222k";
+import { assertModelForRouter, normalizeModelName } from "./model.js?v=20261223a";
+import { ProviderError } from "./provider-error.js?v=20261223a";
 
 // Temporary failures worth one or two quiet retries: the network dropped,
 // or the service is briefly unavailable. Auth/quota errors never retry —

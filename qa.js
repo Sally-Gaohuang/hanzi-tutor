@@ -3,7 +3,7 @@
 // search shows popular questions first with 查看全部100; list renders
 // 20 at a time so the page never dumps 2700 DOM nodes.
 import { QA_CATEGORIES, QA_FAMILIES, QA_CHARS, loadQaBank, searchQa }
-  from "./qa-data.js?v=20261222k";
+  from "./qa-data.js?v=20261223a";
 
 const PAGE = 20;
 let bank = null;

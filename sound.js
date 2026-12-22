@@ -19,7 +19,7 @@ export const SOUND_EVENTS = ["correct", "streak", "wrong", "fanfare"];
 // Sally chose voice sample 2 ("cheerful") for encouragement moments:
 // quiz correct answers, streaks, perfect finishes and big unlocks.
 export const ENCOURAGEMENT_SRC = new URL(
-  "./assets/encouragement-cheerful.mp3?v=20261222k",
+  "./assets/encouragement-cheerful.mp3?v=20261223a",
   import.meta.url,
 ).href;
 // Doubao samples Sally asked for on 2026-12-22: 字间雅韵 (calm menu loop),
@@ -27,9 +27,9 @@ export const ENCOURAGEMENT_SRC = new URL(
 // generated samples do not by themselves prove commercial-use rights; confirm
 // Doubao's current output terms before commercial release.
 export const MUSIC_SOURCES = {
-  menu: new URL("./assets/bgm-menu-doubao.mp3?v=20261222k", import.meta.url).href,
-  gameplay: new URL("./assets/bgm-gameplay-doubao.mp3?v=20261222k", import.meta.url).href,
-  victory: new URL("./assets/victory-doubao.mp3?v=20261222k", import.meta.url).href,
+  menu: new URL("./assets/bgm-menu-doubao.mp3?v=20261223a", import.meta.url).href,
+  gameplay: new URL("./assets/bgm-gameplay-doubao.mp3?v=20261223a", import.meta.url).href,
+  victory: new URL("./assets/victory-doubao.mp3?v=20261223a", import.meta.url).href,
 };
 export const MUSIC_MODES = ["menu", "gameplay"];
 

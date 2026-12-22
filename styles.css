@@ -1760,6 +1760,19 @@ body > dialog button {
   color: #14665a;
   box-shadow: 0 6px 16px rgba(120, 72, 0, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.7);
 }
+.home-btn-tutorial {
+  background: linear-gradient(180deg, #fff1f2, #ffe0e6);
+  border: 2px solid #d64560;
+  color: #8c1d35;
+  box-shadow: 0 6px 16px rgba(180, 40, 70, 0.18), inset 0 2px 0 rgba(255,255,255,0.7);
+}
+#home-tutorial-video {
+  display: block;
+  width: 100%;
+  max-height: 78vh;
+  border-radius: 14px;
+  background: #000;
+}
 .home-toggles {
   display: flex;
   flex-wrap: wrap;
