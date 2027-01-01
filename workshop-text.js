@@ -176,7 +176,7 @@ BTN_INTRO_HIDE: "收起 ▾"
 // share image. New copy for the new surfaces only; the Doubao text above is
 // unchanged.
 V1: {
-HOME_GUIDE: "汉字是密码：偏旁管意思，声旁管读音。",
+HOME_GUIDE: "80%的汉字都是形声字",
 HOME_BTN_START: "开始闯关",
 HOME_BTN_START_SUB: "偏旁密码 · 形声字工坊",
 HOME_BTN_RACE: "拼字竞速",
