@@ -1,6 +1,6 @@
 /* Hanzi Tutor site styles. */
 body {
-  font-family: system-ui, sans-serif;
+  font-family: "KaiTi","STKaiti","Kaiti SC","Noto Serif SC",serif;
   max-width: 760px;
   margin: 0 auto;
   padding: 24px 16px 64px;
@@ -283,7 +283,7 @@ button {
    White text sits on --ns-primary (the visitor's messages and settings buttons),
    so keep it dark enough for white text. */
 #agent-app {
-  --ns-font: system-ui, sans-serif;
+  --ns-font: "KaiTi","STKaiti","Kaiti SC","Noto Serif SC",serif;
   --ns-bg: #fffdf5;
   --ns-fg: #2f2a1a;
   --ns-primary: #14665a;
@@ -661,8 +661,7 @@ button {
 body > dialog h2 {
   margin: 0 0 12px;
   font:
-    700 1.25em system-ui,
-    sans-serif;
+    700 1.25em "KaiTi","STKaiti","Kaiti SC","Noto Serif SC",serif;
 }
 body > dialog button {
   margin-right: 8px;
@@ -676,8 +675,7 @@ body > dialog button {
   border-radius: 12px;
   padding: 24px;
   font:
-    16px system-ui,
-    sans-serif;
+    16px "KaiTi","STKaiti","Kaiti SC","Noto Serif SC",serif;
 }
 .assistant-review dl {
   display: grid;
