@@ -939,6 +939,9 @@ function characterCardNode(card, collection) {
   );
   node.append(element("div", entry.char, "char-card-glyph"));
   node.append(element("p", entry.pinyin, "char-card-pinyin"));
+  if (entry.english) {
+    node.append(element("p", entry.english, "char-card-english"));
+  }
   node.append(listenButton(entry.char, entry.example));
   node.append(
     element(
@@ -2376,6 +2379,9 @@ function renderWorkshopPD(view) {
       tile.append(element("div", card.char, "char-card-tile-glyph"));
       tile.append(element("div", card.pinyin, "char-card-tile-pinyin"));
       tile.append(element("div", card.example, "char-card-tile-example"));
+      if (card.english) {
+        tile.append(element("div", card.english, "char-card-tile-english"));
+      }
       tile.append(listenButton(card.char, card.example));
     } else {
       tile.append(

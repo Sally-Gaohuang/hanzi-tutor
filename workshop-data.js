@@ -449,11 +449,28 @@ export function familyWheelChars(familyId) {
  * All 27 unique workshop characters: every family row, deduplicated by
  * character (刨 appears in both 包 and 马; the 马 row is kept).
  */
+// English meaning for each of the 27 collectible characters, shown on the
+// character cards （汉字 + 拼音 + 英文意思） for English-speaking learners.
+export const ENGLISH_MEANINGS = {
+  "泡": "bubble", "抱": "to hug", "跑": "to run", "炮": "cannon",
+  "袍": "robe", "刨": "plane (tool)", "请": "please; to invite",
+  "晴": "sunny", "情": "feeling", "清": "clear (water)", "睛": "eye",
+  "蜻": "dragonfly", "浇": "to water; to pour", "晓": "dawn",
+  "饶": "rich; abundant", "绕": "to wind around", "把": "handle; to hold",
+  "爬": "to climb; to crawl", "吧": "particle (suggestion)",
+  "爸": "dad", "耙": "rake", "吗": "question particle", "妈": "mum",
+  "骂": "to scold", "码": "code; dock", "蚂": "ant", "玛": "agate",
+};
+
 export function allWorkshopChars() {
   const seen = new Map();
   for (const family of FAMILIES) {
     for (const member of family.members) {
-      seen.set(member.id, { ...member, familyId: family.id });
+      seen.set(member.id, {
+        ...member,
+        familyId: family.id,
+        english: ENGLISH_MEANINGS[member.char] || "",
+      });
     }
   }
   return [...seen.values()];

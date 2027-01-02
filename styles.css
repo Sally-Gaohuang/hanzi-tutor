@@ -2012,6 +2012,15 @@ body > dialog button {
   font-size: 14px;
   color: #6b5d3f;
 }
+.char-card-tile-english {
+  font-size: 12px;
+  font-style: italic;
+  color: #14665a;
+}
+.char-card-english {
+  font-style: italic;
+  color: #14665a;
+}
 
 /* Result screen: unlocked tiles and the share button/preview. */
 .workshop-unlocked {
